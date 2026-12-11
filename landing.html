@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiOficio — El sistema operativo comercial para tu oficio o empresa | www.mioficio.com.ar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+    :root {
+      --navy: #091E42;
+      --navy-deep: #050E24;
+      --blue: #0052FF;
+      --surface: #F7FAFF;
+      --border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-premium {
+      background: var(--navy-deep);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-premium {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-premium {
+      background:
+        radial-gradient(ellipse 75% 55% at 85% 15%, rgba(0, 82, 255, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(9, 30, 66, 0.04) 0%, transparent 65%),
+        var(--surface);
+    }
+
+    .card-premium {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 2px 6px rgba(9, 30, 66, 0.03), 0 20px 44px -22px rgba(9, 30, 66, 0.11);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card-premium:hover {
+      transform: translateY(-3px);
+      border-color: #93C5FD;
+      box-shadow: 0 12px 26px rgba(9, 30, 66, 0.06), 0 26px 56px -22px rgba(0, 82, 255, 0.18);
+    }
+
+    .icon-badge-pro {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #EFF4FF 0%, #DBEAFE 100%);
+      border: 1px solid #BFDBFE;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(0, 82, 255, 0.24);
+    }
+
+    .icon-badge-navy {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #091E42 0%, #0F2E66 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(9, 30, 66, 0.45);
+    }
+
+    .btn-primary-premium {
+      background: linear-gradient(180deg, #1D68FF 0%, #0052FF 100%);
+      box-shadow: 0 12px 28px -6px rgba(0, 82, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-premium:hover {
+      background: linear-gradient(180deg, #2E74FF 0%, #0042D0 100%);
+      box-shadow: 0 16px 34px -6px rgba(0, 82, 255, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0052FF]/15 selection:text-[#0052FF]">
+
+  <!-- TOPBAR -->
+  <div class="topbar-premium text-white text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 truncate">
+        <span id="top-moneda" class="px-2 py-0.5 rounded bg-[#0052FF] text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">ARS $</span>
+        <span class="text-slate-300 truncate">PC + celular · misma cuenta · presupuestos A4, clientes, catálogo y envío por WhatsApp.</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-3 shrink-0">
+        <button type="button" id="btn-region-ar" onclick="cambiarRegion('AR')"
+          class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-white/15 text-white transition">
+          Argentina (ARS)
+        </button>
+        <button type="button" id="btn-region-intl" onclick="cambiarRegion('INTL')"
+          class="px-2.5 py-0.5 rounded text-[11px] font-semibold text-slate-300 hover:text-white transition">
+          Internacional (USD)
+        </button>
+        <span class="font-mono-num text-[11px] font-semibold text-white">www.mioficio.com.ar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 header-premium">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3.5 shrink-0 group">
+        <svg viewBox="0 0 100 110" class="w-10 h-10 transition-transform duration-200 group-hover:scale-105" fill="none">
+          <defs>
+            <linearGradient id="hexPremium" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#091E42"/>
+              <stop offset="55%" stop-color="#0052FF"/>
+              <stop offset="100%" stop-color="#1D68FF"/>
+            </linearGradient>
+          </defs>
+          <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexPremium)"/>
+          <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+        </svg>
+        <div class="leading-none">
+          <div class="flex items-center gap-1">
+            <span class="text-[20px] font-extrabold tracking-tight text-[#091E42]">MI</span>
+            <span class="text-[20px] font-extrabold tracking-tight text-[#0052FF]">OFICIO</span>
+          </div>
+          <div class="text-[10px] font-bold tracking-[0.15em] text-[#64748B] uppercase mt-1">
+            SISTEMA OPERATIVO COMERCIAL
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden xl:flex items-center gap-1">
+        <a href="#como-funciona" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Cómo funciona</a>
+        <a href="#cotizador" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Cotizador</a>
+        <a href="#rubros" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Rubros</a>
+        <a href="#seguridad" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Seguridad y nube</a>
+        <a href="#planes" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Planes</a>
+        <a href="#faq" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">FAQ</a>
+        <a href="#contacto-oficial" class="px-3.5 py-2 rounded-xl text-[13px] font-bold text-[#334155] hover:text-[#0052FF] hover:bg-[#F3F7FF] transition">Contacto</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="index.html" onclick="guardarIntento('login')"
+          class="hidden sm:inline-flex items-center px-4 py-2.5 rounded-xl text-[13px] font-bold text-[#091E42] hover:bg-[#F1F5F9] border border-[#E2E8F0] transition">
+          Iniciar sesión
+        </a>
+
+        <a href="index.html" onclick="guardarIntento('registro')"
+          class="btn-primary-premium inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold text-white">
+          <span>Crear cuenta</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.293 5.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L17.586 13H4a1 1 0 1 1 0-2h13.586l-4.293-4.293a1 1 0 0 1 0-1.414Z"/>
+          </svg>
+        </a>
+
+        <button type="button" onclick="toggleMenu()" aria-label="Menú"
+          class="xl:hidden p-2.5 rounded-xl border border-[#E2E8F0] text-[#091E42]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="5" width="18" height="2.2" rx="1.1"/>
+            <rect x="3" y="10.9" width="18" height="2.2" rx="1.1"/>
+            <rect x="3" y="16.8" width="18" height="2.2" rx="1.1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="menu-movil" class="hidden xl:hidden bg-white border-t border-[#E2E8F0] px-4 py-4 space-y-2">
+      <a href="#como-funciona" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Cómo funciona</a>
+      <a href="#cotizador" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Cotizador</a>
+      <a href="#rubros" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Rubros</a>
+      <a href="#seguridad" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Seguridad y nube</a>
+      <a href="#planes" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Planes</a>
+      <a href="#faq" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">FAQ</a>
+      <a href="#contacto-oficial" onclick="toggleMenu()" class="block px-3 py-2 rounded-xl text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Contacto oficial</a>
+      <a href="index.html" onclick="guardarIntento('login')" class="block w-full text-center mt-2 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42]">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero-premium pt-14 pb-20 lg:pt-18 lg:pb-24 border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#DCE4F2] text-xs font-extrabold text-[#091E42]">
+          <span class="w-2 h-2 rounded-full bg-[#0052FF]"></span>
+          <span>Presupuestos A4 en segundos • Clientes, catálogo y WhatsApp</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.05] text-[#091E42]">
+          El sistema operativo comercial para <span class="text-[#0052FF]">tu oficio o empresa.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-[#475569] leading-relaxed max-w-xl">
+          Emití presupuestos en hoja A4 con bonificación, impuestos, seña y saldo, seguí cada cotización hasta cobrarla, administrá clientes y precios frecuentes, y enviá todo por PDF o WhatsApp desde la PC o el celular.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+          <a href="index.html" onclick="guardarIntento('registro')"
+            class="btn-primary-premium inline-flex items-center gap-2.5 px-7 py-4 rounded-xl text-sm font-extrabold text-white">
+            <span>Comenzar gratis</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.293 5.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L17.586 13H4a1 1 0 1 1 0-2h13.586l-4.293-4.293a1 1 0 0 1 0-1.414Z"/>
+            </svg>
+          </a>
+
+          <a href="#cotizador"
+            class="inline-flex items-center gap-2 px-6 py-4 rounded-xl text-sm font-bold text-[#091E42] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] transition">
+            <span>Probar cotizador</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#E2E8F0] max-w-lg text-xs font-bold text-[#091E42]">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+            </span>
+            <span>Formato A4</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+            </span>
+            <span id="hero-moneda">ARS $</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+            </span>
+            <span>PDF y WhatsApp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGEN OFICIAL DE ASSETS: assets/taller-equipo.jpeg -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl overflow-hidden border border-[#CBD5E1] shadow-[0_26px_64px_rgba(9,30,66,0.14)] bg-[#091E42]">
+          <img
+            src="assets/taller-equipo.jpeg"
+            alt="Hombre y mujer trabajando juntos en taller"
+            onerror="if(!this.dataset.step){this.dataset.step='1';this.src='assets/taller-equipo.jpg';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='assets/taller-equipo.png';}"
+            class="w-full h-[400px] sm:h-[460px] object-cover object-center"
+          />
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA EN 3 PASOS -->
+  <section id="como-funciona" class="py-20 lg:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-2xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Cómo funciona en 3 pasos</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          De cero a presupuesto A4 enviado, sin vueltas
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div class="card-premium p-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="icon-badge-pro">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="16" rx="3" fill="#0052FF" fill-opacity="0.18"/>
+                <circle cx="9" cy="10.5" r="2.2" fill="#0052FF"/>
+                <path d="M5.5 16.5C5.5 14.8 7 13.8 9 13.8C11 13.8 12.5 14.8 12.5 16.5" fill="#0052FF"/>
+                <rect x="14" y="9" width="4.5" height="1.8" rx="0.9" fill="#091E42"/>
+                <rect x="14" y="12.5" width="4.5" height="1.8" rx="0.9" fill="#0052FF"/>
+              </svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#EFF4FF] text-[#0052FF] text-xs font-extrabold font-mono-num">PASO 01</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#091E42]">Elegí el cliente y tu perfil</h3>
+          <p class="text-sm text-[#475569] leading-relaxed">
+            Seleccioná un cliente guardado o cargalo al instante, con los datos de tu negocio, matrícula, medio de cobro (CBU/Alias, efectivo o a convenir) y plantilla de ítems.
+          </p>
+        </div>
+
+        <div class="card-premium p-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="icon-badge-navy">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <path d="M6 3H14.5L19 7.5V19C19 20.1 18.1 21 17 21H6C4.9 21 4 20.1 4 19V5C4 3.9 4.9 3 6 3Z" fill="#3B82F6" fill-opacity="0.35"/>
+                <path d="M14 3V8H19" fill="#60A5FA"/>
+                <rect x="7" y="11" width="9" height="1.8" rx="0.9" fill="#FFFFFF"/>
+                <rect x="7" y="14.5" width="6" height="1.8" rx="0.9" fill="#93C5FD"/>
+              </svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#091E42] text-white text-xs font-extrabold font-mono-num">PASO 02</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#091E42]">Cargá los ítems y revisá el total</h3>
+          <p class="text-sm text-[#475569] leading-relaxed">
+            Sumá mano de obra, materiales o servicios del catálogo, definí bonificación, impuesto, porcentaje de seña, saldo, validez en días y leyenda de documento no válido como factura.
+          </p>
+        </div>
+
+        <div class="card-premium p-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="icon-badge-pro">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="16" rx="4" fill="#0052FF" fill-opacity="0.18"/>
+                <path d="M7.5 12.2L10.6 15.3L16.8 9.1" stroke="#0052FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#EFF4FF] text-[#0052FF] text-xs font-extrabold font-mono-num">PASO 03</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#091E42]">Enviá en A4 y seguí hasta cobrar</h3>
+          <p class="text-sm text-[#475569] leading-relaxed">
+            Descargá el presupuesto en hoja A4 para PDF o impresión, envialo por WhatsApp y controlá estados (borrador, enviado, aceptado o cobrado), cobros y vencimientos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI COTIZADOR INTERACTIVO -->
+  <section id="cotizador" class="py-20 lg:py-24 bg-white border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="max-w-2xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Cotizador interactivo</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          Simulá totales, bonificación, impuesto, seña y saldo
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-6 card-premium p-6 sm:p-8 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="in-mo" class="block text-xs font-bold text-[#334155] mb-1.5">Mano de obra / Servicios</label>
+              <input id="in-mo" type="number" min="0" step="1000" value="85000" oninput="calcular()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42] font-mono-num focus:outline-none focus:border-[#0052FF]" />
+            </div>
+            <div>
+              <label for="in-mat" class="block text-xs font-bold text-[#334155] mb-1.5">Materiales / Insumos</label>
+              <input id="in-mat" type="number" min="0" step="1000" value="45000" oninput="calcular()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42] font-mono-num focus:outline-none focus:border-[#0052FF]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="in-desc" class="block text-xs font-bold text-[#334155] mb-1.5">Bonificación (%)</label>
+              <input id="in-desc" type="number" min="0" max="50" value="5" oninput="calcular()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42] font-mono-num focus:outline-none focus:border-[#0052FF]" />
+            </div>
+            <div>
+              <label for="in-iva" class="block text-xs font-bold text-[#334155] mb-1.5">Impuesto / IVA</label>
+              <select id="in-iva" onchange="calcular()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42] bg-white focus:outline-none focus:border-[#0052FF]">
+                <option value="0">0 %</option>
+                <option value="10.5">10,5 %</option>
+                <option value="21" selected>21 %</option>
+              </select>
+            </div>
+            <div>
+              <label for="in-sena" class="block text-xs font-bold text-[#334155] mb-1.5">Seña (%)</label>
+              <input id="in-sena" type="number" min="0" max="100" value="30" oninput="calcular()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-bold text-[#091E42] font-mono-num focus:outline-none focus:border-[#0052FF]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 card-premium p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Resumen de presupuesto A4</div>
+                <div class="text-xs text-[#64748B] mt-0.5">Cálculo en tiempo real</div>
+              </div>
+              <span id="out-moneda" class="px-2.5 py-1 rounded-lg bg-[#EFF4FF] text-[#0052FF] text-xs font-extrabold font-mono-num">ARS $</span>
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="flex justify-between text-[#475569]">
+                <span>Subtotal</span>
+                <span id="out-sub" class="font-bold text-[#091E42] font-mono-num">$ 130.000</span>
+              </div>
+              <div class="flex justify-between text-[#475569]">
+                <span>Bonificación</span>
+                <span id="out-desc" class="font-bold text-[#091E42] font-mono-num">- $ 6.500</span>
+              </div>
+              <div class="flex justify-between text-[#475569]">
+                <span id="out-iva-lbl">IVA (21 %)</span>
+                <span id="out-iva" class="font-bold text-[#091E42] font-mono-num">$ 25.935</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between">
+              <span class="text-sm font-extrabold text-[#091E42]">TOTAL</span>
+              <span id="out-total" class="text-2xl font-extrabold text-[#0052FF] font-mono-num">ARS $ 149.435</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="p-3 rounded-xl bg-[#EFF4FF] border border-[#DBEAFE]">
+                <div id="out-sena-lbl" class="text-[11px] font-bold text-[#0052FF]">Seña (30 %)</div>
+                <div id="out-sena" class="text-base font-extrabold text-[#091E42] font-mono-num mt-0.5">$ 44.831</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div class="text-[11px] font-bold text-[#64748B]">Saldo pendiente</div>
+                <div id="out-saldo" class="text-base font-extrabold text-[#091E42] font-mono-num mt-0.5">$ 104.605</div>
+              </div>
+            </div>
+          </div>
+
+          <a href="index.html" onclick="guardarIntento('nuevo')"
+            class="btn-primary-premium w-full py-3.5 px-5 rounded-xl text-white text-xs sm:text-sm font-extrabold text-center">
+            Crear este presupuesto en MiOficio
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUBROS / OFICIOS COMPATIBLES -->
+  <section id="rubros" class="py-20 lg:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="max-w-2xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Rubros y oficios compatibles</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          Adaptado a especialidades técnicas, talleres y servicios
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L5 13.5H11.5L10.5 22L19 10.5H12.5L13 2Z" fill="#0052FF"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Electricidad y tableros</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Instalaciones, mantenimiento, revisión de tableros, matrícula técnica y detalle de materiales y mano de obra.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="9" rx="2.5" fill="#0052FF" fill-opacity="0.2"/>
+              <rect x="3" y="5" width="18" height="9" rx="2.5" stroke="#0052FF" stroke-width="2"/>
+              <path d="M7 17.5C7 16.5 8 16 8 15M12 18.5C12 17.2 13 16.5 13 15M17 17.5C17 16.5 18 16 18 15" stroke="#091E42" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Climatización y refrigeración</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Montaje de equipos, cargas, mantenimiento preventivo y presupuestos con validez definida y seña.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M4 9H13C15.2 9 17 10.8 17 13V18H13V13H4V9Z" fill="#0052FF"/>
+              <rect x="8" y="5" width="6" height="2.2" rx="1.1" fill="#091E42"/>
+              <rect x="10.2" y="6.8" width="1.8" height="2.5" fill="#091E42"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Plomería, gas y sanitaria</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Cañerías, griferías, reparaciones y obras menores con separación clara entre insumos y trabajo.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="8" height="4.5" rx="1.2" fill="#0052FF"/>
+              <rect x="13" y="4" width="8" height="4.5" rx="1.2" fill="#091E42"/>
+              <rect x="3" y="10" width="12" height="4.5" rx="1.2" fill="#091E42"/>
+              <rect x="17" y="10" width="4" height="4.5" rx="1.2" fill="#0052FF"/>
+              <rect x="3" y="16" width="8" height="4.5" rx="1.2" fill="#0052FF"/>
+              <rect x="13" y="16" width="8" height="4.5" rx="1.2" fill="#091E42"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Construcción, albañilería y pintura</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Presupuestos por etapa, materiales y mano de obra, con posibilidad de duplicar cotizaciones anteriores.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" fill="#0052FF"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Talleres, carpintería y herrería</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Fabricación a medida, herrajes, terminaciones, anticipos de seña y conformidad de presupuesto.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="7" width="18" height="13" rx="3" fill="#0052FF"/>
+              <path d="M8.5 7V5.5C8.5 4.4 9.4 3.5 10.5 3.5H13.5C14.6 3.5 15.5 4.4 15.5 5.5V7" stroke="#091E42" stroke-width="2.2"/>
+              <rect x="10.5" y="11.5" width="3" height="2.4" rx="0.8" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Servicios técnicos y pymes</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Soporte, mantenimiento, consultoría y servicios recurrentes con catálogo de tarifas reutilizable.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEGURIDAD Y RESPALDO EN LA NUBE -->
+  <section id="seguridad" class="py-20 lg:py-24 bg-white border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="max-w-2xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Seguridad, acceso multidispositivo y respaldo</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          Misma cuenta en PC y celular, con continuidad de tus datos
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-navy">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="#0052FF"/>
+              <path d="M9 12.2L11.1 14.3L15.4 10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">PC + celular con la misma cuenta</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Empezá en la computadora o en el celular, con acceso directo desde el navegador e instalación como app en Android y iPhone sin pasar por tiendas.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-pro">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M6.5 19H17.5C19.98 19 22 16.98 22 14.5C22 12.16 20.21 10.24 17.92 10.02C17.34 6.6 14.38 4 10.8 4C6.82 4 3.6 7.22 3.6 11.2C3.6 11.48 3.62 11.75 3.65 12.02C2.12 12.69 1 14.22 1 16C1 18.21 2.79 19 5 19H6.5Z" fill="#0052FF"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Seguimiento de cobros y vencimientos</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Visualizá el estado de cada presupuesto, lo cobrado, lo pendiente de cobro y los presupuestos por revisar para hacer seguimiento a tiempo.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-3.5">
+          <div class="icon-badge-navy">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="10" width="16" height="11" rx="3" fill="#0052FF"/>
+              <path d="M8 10V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V10" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="15.5" r="1.5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-[#091E42]">Respaldo y control de acciones</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Datos sincronizados en la nube, doble confirmación antes de eliminar clientes y control total sobre tu cuenta y respaldos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANES -->
+  <section id="planes" class="py-20 lg:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-2xl">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Planes</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          Plan Estándar y MiOficio Pro
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="card-premium p-8 flex flex-col justify-between space-y-8">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-extrabold text-[#091E42]">Plan Estándar</h3>
+              <span id="plan-std-precio" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F1F5F9] text-[#091E42] font-mono-num">$ 0 ARS</span>
+            </div>
+            <p class="text-sm text-[#64748B]">Operación completa para presupuestos A4, clientes, catálogo y envío por WhatsApp.</p>
+            <ul class="space-y-3 pt-4 border-t border-[#F1F5F9] text-sm text-[#334155]">
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#EFF4FF] text-[#0052FF] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Presupuestos con bonificación, seña, IVA y validez en días</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#EFF4FF] text-[#0052FF] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Hoja A4 para PDF/impresión y envío por WhatsApp</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#EFF4FF] text-[#0052FF] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Agenda de clientes y catálogo de tarifas guardados</span>
+              </li>
+            </ul>
+          </div>
+          <a href="index.html" onclick="guardarIntento('registro')"
+            class="w-full py-3.5 px-5 rounded-xl border border-[#CBD5E1] hover:bg-[#F8FAFC] text-center text-sm font-extrabold text-[#091E42] transition">
+            Crear cuenta gratis
+          </a>
+        </div>
+
+        <div class="card-premium p-8 border-2 border-[#0052FF] flex flex-col justify-between space-y-8">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-extrabold text-[#0052FF]">MiOficio Pro</h3>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#EFF4FF] text-[#0052FF]">Marca Blanca</span>
+            </div>
+            <p class="text-sm text-[#64748B]">Documentación comercial con identidad exclusiva de tu negocio o empresa.</p>
+            <ul class="space-y-3 pt-4 border-t border-[#F1F5F9] text-sm text-[#091E42]">
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Presupuestos A4 sin marca ni mención de MiOficio</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Espacio de firma y conformidad del cliente</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-md bg-[#0052FF] text-white inline-flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.312a1 1 0 0 1-1.422 0L3.29 9.268a1 1 0 1 1 1.414-1.414l4.043 4.043 6.543-6.601a1 1 0 0 1 1.414-.006Z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Duplicación de presupuestos y respaldo de datos</span>
+              </li>
+            </ul>
+          </div>
+          <a href="index.html" onclick="guardarIntento('login')"
+            class="btn-primary-premium w-full py-3.5 px-5 rounded-xl text-center text-sm font-extrabold text-white">
+            Ingresar a mi cuenta
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS FRECUENTES -->
+  <section id="faq" class="py-20 lg:py-24 bg-white border-b border-[#E2E8F0]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#0052FF]">Preguntas frecuentes</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-[#091E42] mt-1.5 tracking-tight">
+          Respuestas sobre el funcionamiento de MiOficio
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card-premium p-6 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-[#091E42]">¿Reemplaza una factura?</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            No. El presupuesto es una cotización comercial previa a la contratación y no constituye factura ni comprobante fiscal oficial.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-[#091E42]">¿Funciona en PC y celular?</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Sí. Usás la misma cuenta desde escritorio o celular, con acceso desde navegador o instalación como app en Android y iPhone.
+          </p>
+        </div>
+
+        <div class="card-premium p-6 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-[#091E42]">¿Guarda clientes y precios?</h3>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Sí. Mantenés tu agenda de clientes y tu lista de precios frecuentes para armar y enviar presupuestos en hoja A4 en segundos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIE DE PÁGINA CON ACCESO DIRECTO A MARCO LEGAL Y NORMATIVO • ARGENTINA E INTERNACIONAL -->
+  <footer id="contacto-oficial" class="bg-[#091E42] text-white pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+      <div class="lg:col-span-5 space-y-3.5">
+        <div class="flex items-center gap-3">
+          <svg viewBox="0 0 100 110" class="w-9 h-9" fill="none">
+            <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="#0052FF"/>
+            <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+          </svg>
+          <div>
+            <div class="text-base font-extrabold">MI<span class="text-[#3B82F6]">OFICIO</span></div>
+            <div class="text-xs text-slate-300 font-mono-num">www.mioficio.com.ar</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-300 max-w-md leading-relaxed">
+          Presupuestos A4, seguimiento de cobros, cartera de clientes y catálogo de tarifas para oficios y empresas.
+        </p>
+        <div class="text-xs text-slate-400 space-y-1 pt-1">
+          <div>Sitio oficial: <span class="text-white font-semibold">www.mioficio.com.ar</span></div>
+          <div>Cobertura: República Argentina e Internacional</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 space-y-2 text-xs text-slate-300">
+        <div class="font-extrabold text-slate-400 uppercase tracking-wider mb-2">Acceso directo</div>
+        <div><a href="index.html" onclick="guardarIntento('login')" class="hover:text-white">Iniciar sesión</a></div>
+        <div><a href="index.html" onclick="guardarIntento('registro')" class="hover:text-white">Crear cuenta</a></div>
+        <div><a href="#como-funciona" class="hover:text-white">Cómo funciona en 3 pasos</a></div>
+        <div><a href="#cotizador" class="hover:text-white">Cotizador interactivo</a></div>
+        <div><a href="#planes" class="hover:text-white">Planes Estándar y Pro</a></div>
+        <div class="pt-1">
+          <button type="button" onclick="toggleLegalModal()"
+            class="text-left text-[#60A5FA] hover:text-white font-bold underline underline-offset-4 transition">
+            Marco Legal y Normativo • Argentina e Internacional
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-0.5">
+          <a href="#contacto-oficial" onclick="prepararSolicitud('Botón de Arrepentimiento')" class="hover:text-white">Botón de Arrepentimiento</a>
+          <a href="#contacto-oficial" onclick="prepararSolicitud('Baja de Servicio')" class="hover:text-white">Baja de Servicio</a>
+          <a href="#contacto-oficial" onclick="prepararSolicitud('Eliminar cuenta')" class="hover:text-white">Eliminar cuenta</a>
+        </div>
+      </div>
+
+      <form onsubmit="enviarContactoOficial(event)" class="lg:col-span-4 space-y-3">
+        <div class="font-extrabold text-slate-400 text-xs uppercase tracking-wider">Contacto oficial</div>
+        <input id="contacto-nombre" type="text" required placeholder="Nombre, oficio o empresa"
+          class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#3B82F6]" />
+        <input id="contacto-email" type="email" required placeholder="Correo electrónico de contacto"
+          class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#3B82F6]" />
+        <button type="submit"
+          class="btn-primary-premium w-full py-3 px-4 rounded-xl text-sm font-extrabold text-white">
+          Enviar mensaje oficial
+        </button>
+        <div id="estado-contacto" class="text-xs text-emerald-400 font-semibold hidden"></div>
+      </form>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>© 2026 MiOficio • www.mioficio.com.ar • Todos los derechos reservados.</span>
+      <button type="button" onclick="toggleLegalModal()" class="hover:text-white underline underline-offset-4">
+        Marco Legal y Normativo • Argentina e Internacional
+      </button>
+    </div>
+  </footer>
+
+  <!-- VENTANA DE MARCO LEGAL Y NORMATIVO (ACCESO DIRECTO DESDE EL PIE) -->
+  <div id="modal-legal" class="fixed inset-0 z-50 hidden bg-[#050E24]/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white text-[#091E42] border border-[#E2E8F0] rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0052FF]">Acceso Directo</span>
+          <h3 class="text-xl font-extrabold text-[#091E42] mt-0.5">Marco Legal y Normativo • Argentina e Internacional</h3>
+        </div>
+        <button type="button" onclick="toggleLegalModal()" aria-label="Cerrar"
+          class="px-3 py-1.5 rounded-xl border border-[#CBD5E1] text-xs font-extrabold text-[#091E42] hover:bg-[#F8FAFC]">
+          Cerrar
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-[#475569] leading-relaxed">
+        <div>
+          <h4 class="font-extrabold text-[#091E42] mb-1">1. Alcance comercial y fiscal (Argentina — ARCA ex-AFIP e Internacional)</h4>
+          <p>
+            Los presupuestos generados en MiOficio son cotizaciones comerciales precontractuales. <strong>No constituyen factura, recibo ni comprobante fiscal válido</strong> conforme a la Resolución General N.° 1415 de ARCA (ex-AFIP) en Argentina ni reemplazan obligaciones fiscales o tributarias (IVA, VAT, GST u otras) en el ámbito internacional.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-[#091E42] mb-1">2. Defensa del Consumidor (Ley N.° 24.240) y condiciones comerciales</h4>
+          <p>
+            En Argentina aplican la Ley N.° 24.240 de Defensa del Consumidor y el Código Civil y Comercial de la Nación. La validez del presupuesto, señas, bonificaciones, medios de cobro y ejecución son acordados directamente entre el emisor y el cliente.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-[#091E42] mb-1">3. Protección de Datos Personales (Ley N.° 25.326 y estándares internacionales)</h4>
+          <p>
+            Los datos ingresados se rigen por la Ley N.° 25.326 de Protección de los Datos Personales (controlada por la AAIP en Argentina) y por resguardos de seguridad y confidencialidad acordes con prácticas internacionales vigentes. El titular puede solicitar acceso, rectificación, actualización o supresión.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-[#091E42] mb-1">4. Propiedad intelectual (Ley N.° 11.723 / Tratados) y jurisdicción</h4>
+          <p>
+            El software, diseño y signos distintivos de MiOficio (www.mioficio.com.ar) están protegidos por la Ley N.° 11.723 y tratados internacionales aplicables. Para controversias en Argentina rigen las leyes de la República Argentina y la jurisdicción ordinaria competente.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let region = 'AR';
+    let tipoSolicitud = '';
+
+    function formatoMoneda(valor) {
+      const pref = region === 'AR' ? '$ ' : 'US$ ';
+      return pref + Math.round(valor).toLocaleString('es-AR');
+    }
+
+    function cambiarRegion(nuevaRegion) {
+      region = nuevaRegion === 'INTL' ? 'INTL' : 'AR';
+      const etiqueta = region === 'AR' ? 'ARS $' : 'USD $';
+
+      document.getElementById('top-moneda').textContent = etiqueta;
+      document.getElementById('hero-moneda').textContent = etiqueta;
+      document.getElementById('out-moneda').textContent = etiqueta;
+      document.getElementById('plan-std-precio').textContent = region === 'AR' ? '$ 0 ARS' : 'US$ 0';
+
+      const btnAr = document.getElementById('btn-region-ar');
+      const btnIntl = document.getElementById('btn-region-intl');
+      if (region === 'AR') {
+        btnAr.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-white/15 text-white transition';
+        btnIntl.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        btnIntl.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-white/15 text-white transition';
+        btnAr.className = 'px-2.5 py-0.5 rounded text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      }
+
+      calcular();
+    }
+
+    function calcular() {
+      const mo = Math.max(0, Number(document.getElementById('in-mo').value) || 0);
+      const mat = Math.max(0, Number(document.getElementById('in-mat').value) || 0);
+      const descPct = Math.min(50, Math.max(0, Number(document.getElementById('in-desc').value) || 0));
+      const ivaPct = Number(document.getElementById('in-iva').value) || 0;
+      const senaPct = Math.min(100, Math.max(0, Number(document.getElementById('in-sena').value) || 0));
+
+      const sub = mo + mat;
+      const desc = sub * (descPct / 100);
+      const neto = sub - desc;
+      const iva = neto * (ivaPct / 100);
+      const total = neto + iva;
+      const sena = total * (senaPct / 100);
+      const saldo = total - sena;
+
+      const prefMoneda = region === 'AR' ? 'ARS ' : 'USD ';
+      document.getElementById('out-sub').textContent = formatoMoneda(sub);
+      document.getElementById('out-desc').textContent = '- ' + formatoMoneda(desc);
+      document.getElementById('out-iva-lbl').textContent = 'IVA (' + String(ivaPct).replace('.', ',') + ' %)';
+      document.getElementById('out-iva').textContent = formatoMoneda(iva);
+      document.getElementById('out-total').textContent = prefMoneda + formatoMoneda(total);
+      document.getElementById('out-sena-lbl').textContent = 'Seña (' + senaPct + ' %)';
+      document.getElementById('out-sena').textContent = formatoMoneda(sena);
+      document.getElementById('out-saldo').textContent = formatoMoneda(saldo);
+    }
+
+    function toggleMenu() {
+      document.getElementById('menu-movil').classList.toggle('hidden');
+    }
+
+    function toggleLegalModal() {
+      document.getElementById('modal-legal').classList.toggle('hidden');
+    }
+
+    function guardarIntento(modo) {
+      try {
+        sessionStorage.setItem('mioficio_landing_intent', modo || 'login');
+      } catch (e) {}
+    }
+
+    function prepararSolicitud(tramite) {
+      tipoSolicitud = tramite;
+      const el = document.getElementById('estado-contacto');
+      el.textContent = 'Completá tu nombre y correo para registrar: ' + tramite + '.';
+      el.classList.remove('hidden');
+      document.getElementById('contacto-nombre').focus();
+    }
+
+    function enviarContactoOficial(e) {
+      e.preventDefault();
+      const el = document.getElementById('estado-contacto');
+      el.textContent = tipoSolicitud
+        ? 'Solicitud (' + tipoSolicitud + ') registrada por los canales oficiales de MiOficio.'
+        : 'Mensaje registrado correctamente por los canales oficiales de MiOficio.';
+      el.classList.remove('hidden');
+      tipoSolicitud = '';
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>

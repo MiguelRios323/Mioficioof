@@ -1,0 +1,2708 @@
+﻿<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiOficio — Presupuestos y Gestión</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F6FA;
+      color: #202224;
+    }
+
+    .dash-card {
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(32, 34, 36, 0.03);
+    }
+
+    .nav-item.active {
+      background-color: #EEF4FF;
+      color: #4880FF;
+      font-weight: 700;
+    }
+
+    #print-sheet {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+      body > *:not(#print-sheet) {
+        display: none !important;
+      }
+      #print-sheet {
+        display: block !important;
+        position: static !important;
+        width: 210mm;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pdf-a4-sheet {
+        width: 210mm;
+        min-height: 296.5mm;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #FFFFFF;
+        color: #0F172A;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#4880FF]/15 selection:text-[#4880FF]">
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-principal" class="min-h-screen flex">
+
+    <!-- SIDEBAR FIJO -->
+    <aside class="w-56 xl:w-60 bg-white border-r border-[#ECEEF2] flex flex-col justify-between shrink-0">
+      <div>
+        <div class="h-16 px-4 flex items-center gap-2.5 border-b border-[#ECEEF2]">
+          <div id="sidebar-logo" class="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden">
+            <svg viewBox="0 0 100 110" class="w-8 h-8" fill="none">
+              <defs>
+                <linearGradient id="hexGradSidebar" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B2D7A"/>
+                  <stop offset="55%" stop-color="#0052FF"/>
+                  <stop offset="100%" stop-color="#1D7BFF"/>
+                </linearGradient>
+              </defs>
+              <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexGradSidebar)"/>
+              <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <span id="sidebar-brand" class="font-extrabold text-[13px] tracking-tight text-[#202224] truncate">MiOficio</span>
+        </div>
+
+        <nav class="p-3 space-y-1 text-[13px]">
+          <button onclick="cambiarVista('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button onclick="iniciarNuevoPresupuesto()" id="nav-nuevo" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>
+            </svg>
+            <span>Nuevo Presupuesto</span>
+          </button>
+
+          <button onclick="cambiarVista('historial')" id="nav-historial" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+              </svg>
+              <span>Presupuestos</span>
+            </span>
+            <span id="badge-count-presupuestos" class="text-[11px] font-bold bg-[#F5F6FA] text-[#6B6F76] px-2 py-0.5 rounded-full tabular-nums">1</span>
+          </button>
+
+          <button onclick="cambiarVista('clientes')" id="nav-clientes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>Clientes</span>
+          </button>
+
+          <button onclick="cambiarVista('catalogo')" id="nav-catalogo" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+            <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/>
+            </svg>
+            <span>Precios y Servicios</span>
+          </button>
+
+          <div class="pt-3 mt-3 border-t border-[#ECEEF2]">
+            <button onclick="cambiarVista('negocio')" id="nav-negocio" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#4A4D52] hover:bg-[#F5F6FA] transition">
+              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/><path d="M12 3v6"/>
+              </svg>
+              <span>Datos del Negocio</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-[#ECEEF2] text-[11px] text-[#9CA3AF] flex items-center justify-between">
+        <span>Moneda: <strong class="text-[#202224]">ARS ($)</strong></span>
+        <span>v2.0</span>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOPBAR -->
+      <header class="h-16 bg-white border-b border-[#ECEEF2] px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+        <div class="relative w-full max-w-[240px] xl:max-w-xs shrink">
+          <svg class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="buscador-global" type="text" oninput="buscarEnPresupuestos(this.value)" placeholder="Buscar cliente, N.º o trabajo..."
+            class="w-full bg-[#F5F6FA] text-xs rounded-full pl-9 pr-3.5 py-2 text-[#202224] placeholder-[#9CA3AF] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4880FF]/20 transition" />
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- BLOQUE DE SALUDO + NOMBRE DE USUARIO + FECHA/HORA -->
+          <div class="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFF] border border-[#E3ECFF] text-[11px] font-bold text-[#202224] tabular-nums">
+            <span class="inline-flex items-center gap-1.5 tracking-wide whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-[#4880FF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span id="saludo-dinamico" class="text-[#202224]">¡BUENOS DÍAS! <span class="text-[#4880FF] font-extrabold">@USUARIO</span></span>
+            </span>
+            <span class="text-[#CBD5E1]">|</span>
+            <span id="reloj-fecha" class="text-[#6B6F76] whitespace-nowrap">--</span>
+            <span class="text-[#CBD5E1]">•</span>
+            <span id="reloj-hora" class="text-[#4880FF] font-extrabold whitespace-nowrap">--:--:--</span>
+          </div>
+
+          <!-- CAMPANA DE NOTIFICACIONES -->
+          <div class="relative shrink-0">
+            <button type="button" onclick="toggleNotificaciones(event)" id="btn-campana-notif" aria-label="Notificaciones"
+              class="relative w-9 h-9 rounded-full bg-[#F5F6FA] hover:bg-[#EEF4FF] border border-[#ECEEF2] text-[#4A4D52] hover:text-[#4880FF] flex items-center justify-center transition cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#4880FF] text-white text-[10px] font-extrabold flex items-center justify-center tabular-nums">0</span>
+            </button>
+
+            <div id="panel-notificaciones" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-[#ECEEF2] shadow-[0_14px_34px_rgba(32,34,36,0.12)] z-40 overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#ECEEF2] flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#202224]">Notificaciones</span>
+                <span id="notif-resumen-texto" class="text-[11px] font-bold text-[#4880FF]">Al día</span>
+              </div>
+              <div id="notif-lista" class="max-h-72 overflow-y-auto divide-y divide-[#ECEEF2] text-xs"></div>
+            </div>
+          </div>
+
+          <button type="button" onclick="cambiarVista('perfil')" id="nav-perfil"
+            class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#F5F6FA] hover:bg-[#EEF4FF] border border-[#ECEEF2] transition cursor-pointer shrink-0">
+            <span id="topbar-perfil-inicial" class="w-7 h-7 rounded-full bg-[#4880FF] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+              J
+            </span>
+            <span id="topbar-perfil-nombre" class="hidden xl:inline text-xs font-bold text-[#202224] max-w-[130px] truncate">
+              Juan Daniel Luna
+            </span>
+          </button>
+
+          <button onclick="iniciarNuevoPresupuesto()" class="bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            <span>Nuevo Presupuesto</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ÁREA DE VISTAS -->
+      <main class="flex-1 p-5 lg:p-6 space-y-4 max-w-[1440px] w-full mx-auto">
+
+        <!-- 1. DASHBOARD -->
+        <section id="vista-dashboard" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="dash-card px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#6B6F76] uppercase tracking-wider truncate">Total Cotizado</div>
+                <div id="kpi-cotizado" class="text-lg font-extrabold text-[#202224] mt-1 tabular-nums truncate">$ 1.089.000</div>
+                <div id="kpi-cotizado-sub" class="text-[11px] text-[#9CA3AF] font-semibold mt-0.5 tabular-nums truncate">1 presupuesto total</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#EFE8FF] text-[#8264FF] flex items-center justify-center shrink-0">
+                <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="dash-card px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#6B6F76] uppercase tracking-wider truncate">Aprobados</div>
+                <div id="kpi-aprobado" class="text-lg font-extrabold text-[#00B69B] mt-1 tabular-nums truncate">$ 1.089.000</div>
+                <div id="kpi-aprobado-cant" class="text-[11px] text-[#9CA3AF] font-semibold mt-0.5 truncate">1 aceptado</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#E1F7F2] text-[#00B69B] flex items-center justify-center shrink-0">
+                <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="dash-card px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#6B6F76] uppercase tracking-wider truncate">En Revisión</div>
+                <div id="kpi-pendiente" class="text-lg font-extrabold text-[#FFA756] mt-1 tabular-nums truncate">$ 0</div>
+                <div id="kpi-pendiente-cant" class="text-[11px] text-[#9CA3AF] font-semibold mt-0.5 truncate">0 enviados</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#FFF3E6] text-[#FFA756] flex items-center justify-center shrink-0">
+                <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="dash-card px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#6B6F76] uppercase tracking-wider truncate">Tasa de Cierre</div>
+                <div id="kpi-efectividad" class="text-lg font-extrabold text-[#4880FF] mt-1 tabular-nums truncate">100%</div>
+                <div id="kpi-saldo-cobrar" class="text-[11px] text-[#9CA3AF] font-semibold mt-0.5 tabular-nums truncate">Por cobrar: $ 1.089.000</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#E6EFFF] text-[#4880FF] flex items-center justify-center shrink-0">
+                <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 dash-card p-4 lg:p-5 flex flex-col justify-between min-h-[250px]">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-sm font-extrabold text-[#202224]">Evolución Mensual</h2>
+                  <p class="text-[11px] text-[#9CA3AF] font-semibold">Comparativa de volumen cotizado y aprobado</p>
+                </div>
+                <div class="flex items-center gap-3.5 text-[11px] font-bold text-[#6B6F76] shrink-0">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4880FF]"></span>Cotizado</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#00B69B]"></span>Aprobado</span>
+                </div>
+              </div>
+              <div id="grafico-barras" class="w-full flex-1 min-h-[175px]"></div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <div class="dash-card p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Seguimiento de Enviados</h2>
+                  <span id="badge-enviados-dash" class="text-[10px] font-bold text-[#FFA756] bg-[#FFF3E6] border border-[#FFE1C2] px-2.5 py-0.5 rounded-full">0 enviados</span>
+                </div>
+                <div id="dash-seguimiento-lista" class="space-y-2"></div>
+              </div>
+
+              <div class="dash-card p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76] mb-2.5">Recordatorios</h2>
+                  <div class="flex gap-2 mb-3">
+                    <input id="dash-tarea-input" type="text" placeholder="Ej. Llamar a cliente por presupuesto..."
+                      class="flex-1 text-xs bg-[#F5F6FA] border border-[#ECEEF2] rounded-xl px-3 py-2 focus:outline-none focus:bg-white focus:border-[#4880FF]" />
+                    <button onclick="agregarTareaDash()" aria-label="Agregar recordatorio" class="px-3.5 py-2 bg-[#4880FF] hover:bg-[#366EEB] text-white rounded-xl inline-flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/><path d="M12 5v14"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div id="dash-tareas" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-card overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#ECEEF2] flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-[#202224]">Últimos Presupuestos</h2>
+              <button onclick="cambiarVista('historial')" class="text-xs font-bold text-[#4880FF] hover:underline inline-flex items-center gap-1">
+                <span>Ver historial completo</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse table-fixed">
+                <thead>
+                  <tr class="bg-[#F5F6FA] text-[11px] font-bold text-[#6B6F76] uppercase border-b border-[#ECEEF2]">
+                    <th class="py-2.5 px-5 w-[135px]">Número</th>
+                    <th class="py-2.5 px-2 w-[22%]">Cliente</th>
+                    <th class="py-2.5 px-2">Trabajo</th>
+                    <th class="py-2.5 px-2 w-[135px] text-right">Total</th>
+                    <th class="py-2.5 px-2 w-[110px] text-center">Estado</th>
+                    <th class="py-2.5 px-5 w-[100px] text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recientes-tbody" class="divide-y divide-[#ECEEF2] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. EDITOR DE PRESUPUESTO -->
+        <section id="vista-nuevo" class="hidden space-y-4">
+          <div class="dash-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="cambiarVista('historial')" class="px-3 py-1.5 text-xs font-bold text-[#6B6F76] hover:bg-[#F5F6FA] rounded-xl inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                </svg>
+                <span>Volver</span>
+              </button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 id="editor-titulo-pantalla" class="text-base font-extrabold text-[#202224]">Nuevo Presupuesto</h1>
+                  <span id="editor-numero" class="text-xs font-bold text-[#4880FF] bg-[#E6EFFF] px-2.5 py-0.5 rounded-full tabular-nums">PRES-2026-0001</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="pres-estado" class="text-xs font-bold border border-[#ECEEF2] rounded-xl px-3 py-1.5 bg-[#F5F6FA]">
+                <option value="Borrador">Borrador</option>
+                <option value="Enviado">Enviado</option>
+                <option value="Aprobado">Aprobado</option>
+                <option value="Rechazado">Rechazado</option>
+              </select>
+              <button onclick="guardarPresupuesto()" class="px-3.5 py-1.5 bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold rounded-xl">Guardar</button>
+              <button onclick="imprimirPDF()" class="px-3.5 py-1.5 bg-[#202224] hover:bg-[#323539] text-white text-xs font-bold rounded-xl">Imprimir / PDF</button>
+              <button onclick="enviarWhatsApp()" class="px-3.5 py-1.5 bg-[#00B69B] hover:bg-[#009E87] text-white text-xs font-bold rounded-xl">WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="dash-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Datos del Cliente</h2>
+                  <button type="button" onclick="toggleClienteRapido()" class="text-xs font-bold text-[#4880FF] hover:underline">+ Nuevo cliente rápido</button>
+                </div>
+
+                <div id="panel-cliente-rapido" class="hidden p-3 rounded-xl bg-[#EEF4FF] border border-[#DCE8FF] grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input id="rap-nombre" type="text" placeholder="Nombre o empresa *" class="text-xs bg-white border border-[#ECEEF2] rounded-xl px-2.5 py-1.5" />
+                  <input id="rap-tel" type="text" placeholder="WhatsApp / Tel" class="text-xs bg-white border border-[#ECEEF2] rounded-xl px-2.5 py-1.5" />
+                  <input id="rap-cuit" type="text" placeholder="CUIT / DNI" class="text-xs bg-white border border-[#ECEEF2] rounded-xl px-2.5 py-1.5" />
+                  <button type="button" onclick="guardarClienteRapido()" class="bg-[#4880FF] text-white text-xs font-bold rounded-xl px-3 py-1.5">Agregar</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Cliente guardado</label>
+                    <select id="pres-cliente-select" onchange="elegirCliente(this.value)" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Nombre / Razón social</label>
+                    <input id="pres-cliente-nombre" type="text" placeholder="Ej. Carlos Gómez" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">CUIT / DNI</label>
+                    <input id="pres-cliente-cuit" type="text" placeholder="Ej. 30-12345678-9" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Condición frente al IVA</label>
+                    <select id="pres-cliente-iva" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2 bg-white">
+                      <option value="Consumidor final">Consumidor final</option>
+                      <option value="Responsable Inscripto">Responsable Inscripto</option>
+                      <option value="Monotributista">Monotributista</option>
+                      <option value="Exento">Exento</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Domicilio</label>
+                    <input id="pres-cliente-dir" type="text" placeholder="Calle, localidad, provincia" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Teléfono / WA</label>
+                      <input id="pres-cliente-tel" type="text" placeholder="03482 654321" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Email</label>
+                      <input id="pres-cliente-email" type="email" placeholder="cliente@ejemplo.com" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SELECTOR DE RUBRO + TRABAJO / REFERENCIA -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-5">
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Rubro (Argentina)</label>
+                    <select id="pres-rubro" onchange="alCambiarRubro(this.value)" class="w-full text-xs font-semibold border border-[#ECEEF2] rounded-xl px-2.5 py-2 bg-[#F5F6FA] focus:bg-white focus:outline-none focus:border-[#4880FF]">
+                      <option value="">Seleccionar rubro...</option>
+                      <option value="electricidad">Electricidad domiciliaria / industrial</option>
+                      <option value="plomeria_gas">Plomería y Gas matriculado</option>
+                      <option value="refrigeracion">Aire acondicionado y Refrigeración</option>
+                      <option value="albanileria">Albañilería, Refacciones y Obra</option>
+                      <option value="pintura">Pintura e Impermeabilización</option>
+                      <option value="carpinteria_herreria">Carpintería y Herrería</option>
+                      <option value="mecanica">Mecánica automotor / GNC</option>
+                      <option value="nautica">Náutica y Motores marinos</option>
+                      <option value="informatica">Informática, Redes y Cámaras CCTV</option>
+                      <option value="jardineria">Jardinería, Poda y Parquización</option>
+                      <option value="limpieza">Limpieza y Mantenimiento integral</option>
+                      <option value="cerrajeria">Cerrajería residencial y automotor</option>
+                      <option value="vidrieria">Vidriería y Aberturas de aluminio</option>
+                      <option value="energia_solar">Energía solar y Termotanques</option>
+                      <option value="fletes">Fletes, Mudanzas y Logística</option>
+                      <option value="carteleria">Diseño gráfico, Ploteo y Cartelería</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-7">
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Trabajo / Referencia del presupuesto</label>
+                    <input id="pres-titulo" type="text" placeholder="Ej. Mantenimiento general, instalación o reparación..." class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                  </div>
+                </div>
+
+                <!-- CASILLAS EXCLUSIVAS Y COMPLETAS SEGÚN EL RUBRO ELEGIDO -->
+                <div id="casillas-rubro-dinamicas" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+              </div>
+
+              <div class="dash-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Detalle de Ítems</h2>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <select id="cat-rapido-select" onchange="insertarDesdeCatalogo()" class="text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-1.5 bg-[#F5F6FA] max-w-[260px]"></select>
+                    <button type="button" onclick="agregarFila()" class="px-3 py-1.5 bg-[#E6EFFF] hover:bg-[#D8E6FF] text-[#4880FF] text-xs font-bold rounded-xl">
+                      + Agregar fila
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-[#ECEEF2] text-[11px] font-bold text-[#6B6F76] uppercase">
+                        <th class="py-2 px-1.5 w-16 text-center">Cód.</th>
+                        <th class="py-2 px-2">Descripción</th>
+                        <th class="py-2 px-1.5 w-16 text-center">Cant.</th>
+                        <th class="py-2 px-1.5 w-28 text-right">Precio unit. ($)</th>
+                        <th class="py-2 px-1.5 w-16 text-center">Bonif. %</th>
+                        <th class="py-2 px-1.5 w-24 text-right">Importe</th>
+                        <th class="py-2 px-1 w-7"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-items" class="divide-y divide-[#ECEEF2]"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="dash-card p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1.5">Medios de pago aceptados (seleccionables)</label>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <label title="Transferencia (CBU / Alias)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#ECEEF2] bg-[#F5F6FA]/70 hover:bg-[#EEF4FF] cursor-pointer text-xs font-bold text-[#202224] whitespace-nowrap shrink-0">
+                        <input id="medio-transferencia" type="checkbox" checked onchange="alCambiarMedioPago()" class="rounded text-[#4880FF] shrink-0" />
+                        <span>Transf.</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#ECEEF2] bg-[#F5F6FA]/70 hover:bg-[#EEF4FF] cursor-pointer text-xs font-bold text-[#202224] whitespace-nowrap shrink-0">
+                        <input id="medio-efectivo" type="checkbox" onchange="alCambiarMedioPago()" class="rounded text-[#4880FF] shrink-0" />
+                        <span>Efectivo</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#ECEEF2] bg-[#F5F6FA]/70 hover:bg-[#EEF4FF] cursor-pointer text-xs font-bold text-[#202224] whitespace-nowrap shrink-0">
+                        <input id="medio-convenir" type="checkbox" onchange="alCambiarMedioPago()" class="rounded text-[#4880FF] shrink-0" />
+                        <span>A convenir</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1.5">Detalle / forma de pago</label>
+                    <input id="pres-pago" type="text" value="Transferencia (CBU / Alias)" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                  </div>
+                </div>
+
+                <!-- BLOQUE AUTOCOMPLETADO Y SIN PODER MODIFICAR: DATOS PARA TRANSFERENCIA (PDF) -->
+                <div id="bloque-transf-autocompletado" class="p-3.5 rounded-xl bg-[#F5F6FA] border border-[#ECEEF2] space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#202224]">
+                      <svg class="w-3.5 h-3.5 text-[#4880FF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span>Datos para Transferencia (PDF)</span>
+                    </div>
+                    <button type="button" onclick="cambiarVista('negocio')" class="text-[11px] font-bold text-[#4880FF] hover:underline">
+                      Editar en Datos del Negocio
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-bold text-[#6B6F76] mb-0.5">Titular</label>
+                      <input id="pres-transf-titular" type="text" readonly aria-readonly="true" tabindex="-1"
+                        class="w-full text-xs font-semibold text-[#4A4D52] bg-[#ECEEF2]/80 border border-[#E2E6EC] rounded-lg px-2.5 py-1.5 cursor-not-allowed select-none focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-[#6B6F76] mb-0.5">Banco / Billetera</label>
+                      <input id="pres-transf-banco" type="text" readonly aria-readonly="true" tabindex="-1"
+                        class="w-full text-xs font-semibold text-[#4A4D52] bg-[#ECEEF2]/80 border border-[#E2E6EC] rounded-lg px-2.5 py-1.5 cursor-not-allowed select-none focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-[#6B6F76] mb-0.5">Alias</label>
+                      <input id="pres-transf-alias" type="text" readonly aria-readonly="true" tabindex="-1"
+                        class="w-full text-xs font-extrabold text-[#202224] bg-[#ECEEF2]/80 border border-[#E2E6EC] rounded-lg px-2.5 py-1.5 cursor-not-allowed select-none focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-[#6B6F76] mb-0.5">CBU / CVU</label>
+                      <input id="pres-transf-cbu" type="text" readonly aria-readonly="true" tabindex="-1"
+                        class="w-full text-xs font-semibold text-[#4A4D52] bg-[#ECEEF2]/80 border border-[#E2E6EC] rounded-lg px-2.5 py-1.5 tabular-nums cursor-not-allowed select-none focus:outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Observaciones o condiciones</label>
+                  <input id="pres-notas" type="text" placeholder="Plazo de entrega, garantía, materiales..." class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-4">
+              <div class="dash-card p-4 space-y-3">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Condiciones y Totales ($)</h2>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Fecha</label>
+                    <input id="pres-fecha" type="date" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2 py-1.5 tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Validez (días)</label>
+                    <input id="pres-validez" type="number" value="15" min="1" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2 py-1.5 tabular-nums" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">IVA</label>
+                    <select id="pres-iva" onchange="recalcularEditor()" class="w-full text-xs font-bold border border-[#ECEEF2] rounded-xl px-2.5 py-1.5 bg-white">
+                      <option value="0">Sin IVA (0%)</option>
+                      <option value="10.5">IVA 10,5%</option>
+                      <option value="21" selected>IVA 21%</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Seña / Anticipo ($)</label>
+                    <input id="pres-sena" type="number" value="0" min="0" oninput="recalcularEditor()" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-1.5 tabular-nums" />
+                  </div>
+                </div>
+
+                <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                  <input id="pres-incluir-cbu" type="checkbox" checked class="rounded text-[#4880FF]" />
+                  <span class="text-xs text-[#4A4D52]">Incluir datos de transferencia (CBU / Alias) en PDF</span>
+                </label>
+
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="pres-incluir-conformidad" type="checkbox" class="rounded text-[#4880FF]" />
+                  <span class="text-xs text-[#4A4D52]">Incluir bloque de conformidad y firma en PDF <span class="text-[10px] font-extrabold text-[#4880FF]">PRO</span></span>
+                </label>
+
+                <div class="border-t border-[#ECEEF2] pt-3 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-[#6B6F76]"><span>Subtotal</span><span id="tot-subtotal" class="tabular-nums font-semibold">$ 0</span></div>
+                  <div class="flex justify-between text-[#6B6F76]"><span>Bonificaciones</span><span id="tot-descuentos" class="tabular-nums text-[#00B69B] font-bold">- $ 0</span></div>
+                  <div class="flex justify-between text-[#202224] font-bold"><span>Neto</span><span id="tot-neto" class="tabular-nums">$ 0</span></div>
+                  <div class="flex justify-between text-[#6B6F76]"><span>IVA (<span id="tot-iva-pct">21</span>%)</span><span id="tot-iva-monto" class="tabular-nums">$ 0</span></div>
+                  <div class="flex justify-between text-[#6B6F76]"><span>Seña / Anticipo</span><span id="tot-sena" class="tabular-nums text-[#00B69B] font-bold">- $ 0</span></div>
+                  <div class="flex justify-between text-[#202224] font-bold"><span>Saldo a cobrar</span><span id="tot-restante" class="tabular-nums text-[#4880FF]">$ 0</span></div>
+                  <div class="flex justify-between items-baseline pt-2 border-t border-[#ECEEF2]">
+                    <span class="text-sm font-extrabold text-[#202224]">TOTAL</span>
+                    <span id="tot-final" class="text-lg font-extrabold text-[#4880FF] tabular-nums">$ 0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. HISTORIAL DE PRESUPUESTOS -->
+        <section id="vista-historial" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-lg font-extrabold text-[#202224]">Presupuestos</h1>
+              <p class="text-xs text-[#6B6F76] font-semibold">Historial, estados, duplicación y exportación.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="duplicarUltimoPresupuesto()" class="px-3 py-1.5 bg-white border border-[#ECEEF2] hover:bg-[#F5F6FA] text-xs font-bold text-[#202224] rounded-xl">Duplicar último</button>
+              <button onclick="exportarCSV()" class="px-3 py-1.5 bg-white border border-[#ECEEF2] hover:bg-[#F5F6FA] text-xs font-bold text-[#202224] rounded-xl">Exportar CSV</button>
+              <button onclick="exportarRespaldoJSON()" class="px-3 py-1.5 bg-white border border-[#ECEEF2] hover:bg-[#F5F6FA] text-xs font-bold text-[#202224] rounded-xl">Respaldo (.json)</button>
+              <button onclick="iniciarNuevoPresupuesto()" class="px-3.5 py-1.5 bg-[#4880FF] text-white text-xs font-bold rounded-xl">+ Nuevo</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setFiltroEstado('Todos')" data-estado="Todos" class="filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#4880FF] text-white">Todos</button>
+            <button onclick="setFiltroEstado('Borrador')" data-estado="Borrador" class="filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ECEEF2] text-[#6B6F76]">Borrador</button>
+            <button onclick="setFiltroEstado('Enviado')" data-estado="Enviado" class="filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ECEEF2] text-[#6B6F76]">Enviado</button>
+            <button onclick="setFiltroEstado('Aprobado')" data-estado="Aprobado" class="filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ECEEF2] text-[#6B6F76]">Aprobado</button>
+            <button onclick="setFiltroEstado('Rechazado')" data-estado="Rechazado" class="filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ECEEF2] text-[#6B6F76]">Rechazado</button>
+          </div>
+
+          <div class="dash-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#F5F6FA] text-[11px] font-bold text-[#6B6F76] uppercase border-b border-[#ECEEF2]">
+                    <th class="py-2.5 px-4">Número</th>
+                    <th class="py-2.5 px-3">Fecha</th>
+                    <th class="py-2.5 px-3">Cliente</th>
+                    <th class="py-2.5 px-3">Trabajo</th>
+                    <th class="py-2.5 px-3">Total</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    <th class="py-2.5 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="historial-tbody" class="divide-y divide-[#ECEEF2] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CLIENTES -->
+        <section id="vista-clientes" class="hidden space-y-4">
+          <div>
+            <h1 class="text-lg font-extrabold text-[#202224]">Clientes</h1>
+            <p class="text-xs text-[#6B6F76] font-semibold">Agenda de clientes para autocompletar presupuestos.</p>
+          </div>
+
+          <div class="dash-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <input id="cli-nombre" type="text" placeholder="Nombre o empresa *" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <input id="cli-tel" type="text" placeholder="WhatsApp / Tel" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <input id="cli-cuit" type="text" placeholder="CUIT / DNI" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <input id="cli-email" type="email" placeholder="Email" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <input id="cli-dir" type="text" placeholder="Dirección / Ciudad" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <button onclick="guardarCliente()" class="bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold rounded-xl px-4 py-2">+ Guardar</button>
+          </div>
+
+          <div id="clientes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 5. PRECIOS Y SERVICIOS -->
+        <section id="vista-catalogo" class="hidden space-y-4">
+          <div>
+            <h1 class="text-lg font-extrabold text-[#202224]">Precios y Servicios</h1>
+            <p class="text-xs text-[#6B6F76] font-semibold">Catálogo base de servicios y productos en pesos argentinos.</p>
+          </div>
+
+          <div class="dash-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <input id="cat-codigo" type="text" placeholder="Cód. (004)" class="text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <input id="cat-nombre" type="text" placeholder="Nombre del servicio o producto *" class="sm:col-span-2 text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+            <select id="cat-unidad" class="text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2 bg-white">
+              <option value="Trabajo">Trabajo</option>
+              <option value="Hora">Hora</option>
+              <option value="Día">Día</option>
+              <option value="Unidad">Unidad</option>
+              <option value="m²">m²</option>
+              <option value="Global">Global</option>
+            </select>
+            <div class="flex gap-1.5">
+              <input id="cat-precio" type="number" placeholder="Precio ($) *" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-2 tabular-nums" />
+              <button onclick="guardarItemCatalogo()" class="bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold rounded-xl px-4 py-2 shrink-0">+ Agregar</button>
+            </div>
+          </div>
+
+          <div class="dash-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#F5F6FA] text-[11px] font-bold text-[#6B6F76] uppercase border-b border-[#ECEEF2]">
+                    <th class="py-2.5 px-4">Código</th>
+                    <th class="py-2.5 px-3">Servicio / Producto</th>
+                    <th class="py-2.5 px-3">Unidad</th>
+                    <th class="py-2.5 px-3">Precio Base</th>
+                    <th class="py-2.5 px-4 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="catalogo-tbody" class="divide-y divide-[#ECEEF2] text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DATOS DEL NEGOCIO -->
+        <section id="vista-negocio" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-lg font-extrabold text-[#202224]">Datos del Negocio</h1>
+              <p class="text-xs text-[#6B6F76] font-semibold">Encabezado fiscal, contacto, datos bancarios para el PDF y agenda de tareas.</p>
+            </div>
+            <button onclick="guardarNegocio()" class="px-4 py-2 bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold rounded-xl">Guardar Cambios</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="dash-card p-4 space-y-3">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Identidad y Datos Fiscales</h2>
+              <div class="flex items-center gap-3">
+                <div id="neg-logo-preview" class="w-12 h-12 rounded-xl bg-[#4880FF] text-white font-extrabold flex items-center justify-center overflow-hidden shrink-0">M</div>
+                <label class="px-3 py-1.5 bg-[#F5F6FA] hover:bg-[#ECEEF2] border border-[#ECEEF2] rounded-xl text-xs font-bold text-[#202224] cursor-pointer">
+                  Subir Logo
+                  <input type="file" accept="image/*" onchange="cargarLogo(event)" class="hidden" />
+                </label>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Nombre comercial / Fantasía</label>
+                <input id="neg-nombre" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Tipo de persona / encuadre</label>
+                  <select id="neg-tipo-razon" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2 bg-white">
+                    <option value="Persona Humana (Oficio / Monotributo)">Persona Humana (Oficio / Monotributo)</option>
+                    <option value="Persona Humana (Responsable Inscripto)">Persona Humana (Responsable Inscripto)</option>
+                    <option value="S.R.L. / Sociedad">S.R.L. / Sociedad</option>
+                    <option value="S.A.">S.A.</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Razón social</label>
+                  <input id="neg-razon-social" type="text" placeholder="Ej. Juan Pérez" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Condición frente al IVA</label>
+                  <select id="neg-condicion-iva" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2 bg-white">
+                    <option value="RESPONSABLE INSCRIPTO">RESPONSABLE INSCRIPTO</option>
+                    <option value="MONOTRIBUTISTA">MONOTRIBUTISTA</option>
+                    <option value="EXENTO">EXENTO</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">CUIT</label>
+                  <input id="neg-cuit" type="text" placeholder="Ej. 20-12345678-9" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Teléfono</label>
+                  <input id="neg-tel" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Email</label>
+                  <input id="neg-email" type="email" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Domicilio comercial</label>
+                <input id="neg-dir" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="dash-card p-4 space-y-3">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Datos para Transferencia (PDF)</h2>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Titular de la cuenta</label>
+                <input id="neg-titular" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Banco / Billetera</label>
+                <input id="neg-banco" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Alias</label>
+                <input id="neg-alias" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">CBU / CVU</label>
+                <input id="neg-cbu" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2 tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Agenda de Pendientes del Negocio</h2>
+                <p class="text-[11px] text-[#9CA3AF] font-semibold">Organizá visitas técnicas, compras de materiales o seguimientos.</p>
+              </div>
+              <div class="flex gap-2 w-full sm:w-auto">
+                <input id="neg-tarea-input" type="text" placeholder="Nueva tarea o recordatorio..."
+                  class="flex-1 sm:w-64 text-xs border border-[#ECEEF2] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#4880FF]" />
+                <button type="button" onclick="agregarTareaNegocio()" class="px-3 py-1.5 bg-[#4880FF] text-white text-xs font-bold rounded-xl">+ Agregar</button>
+              </div>
+            </div>
+            <div id="neg-tareas-lista" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+          </div>
+        </section>
+
+        <!-- 7. PERFIL PERSONAL -->
+        <section id="vista-perfil" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-lg font-extrabold text-[#202224]">Perfil Personal</h1>
+              <p class="text-xs text-[#6B6F76] font-semibold">Datos de tu cuenta, plan activo y estado de conexión en la nube.</p>
+            </div>
+            <button onclick="guardarPerfilPersonal()" class="px-4 py-2 bg-[#4880FF] hover:bg-[#366EEB] text-white text-xs font-bold rounded-xl">
+              Guardar Perfil
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 dash-card p-4 space-y-4">
+              <div class="flex items-center gap-3">
+                <div id="per-avatar" class="w-12 h-12 rounded-full bg-[#4880FF] text-white font-extrabold text-base flex items-center justify-center shrink-0">
+                  J
+                </div>
+                <div class="min-w-0">
+                  <div id="per-resumen-nombre" class="text-sm font-extrabold text-[#202224] truncate">Juan Daniel Luna</div>
+                  <div id="per-resumen-email" class="text-xs text-[#6B6F76] truncate">usuario@mioficio.com.ar</div>
+                </div>
+              </div>
+
+              <div class="border-t border-[#ECEEF2] pt-3 space-y-2 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-[#9CA3AF]">Proveedor</span>
+                  <span id="per-resumen-prov" class="font-bold text-[#202224]">Google</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#9CA3AF]">Plan actual</span>
+                  <span id="per-resumen-plan" class="font-bold text-[#4880FF]">Gratis / Base</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-[#9CA3AF] shrink-0">ID Cuenta</span>
+                  <span id="per-resumen-uid" class="font-mono text-[11px] text-[#6B6F76] truncate">sin-vincular</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="lg:col-span-8 space-y-4">
+              <div class="dash-card p-4 space-y-3">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Información Personal</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Nombre completo</label>
+                    <input id="per-nombre" type="text" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Correo electrónico</label>
+                    <input id="per-email" type="email" class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Teléfono / Celular</label>
+                    <input id="per-telefono" type="tel" placeholder="+54 9 ..." class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Método de acceso</label>
+                    <input id="per-proveedor" type="text" readonly class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2 bg-[#F5F6FA] text-[#6B6F76]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">Modalidad de Cuenta</label>
+                    <select id="per-plan" class="w-full text-xs font-bold border border-[#ECEEF2] rounded-xl px-3 py-2 bg-white">
+                      <option value="Gratis / Base">Gratis / Base</option>
+                      <option value="Premium">Premium</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#6B6F76] mb-1">UID de autenticación</label>
+                    <input id="per-uid" type="text" readonly class="w-full text-xs font-mono border border-[#ECEEF2] rounded-xl px-3 py-2 bg-[#F5F6FA] text-[#6B6F76]" />
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#EEF4FF] border border-[#DCE8FF] text-xs text-[#202224] space-y-1">
+                  <div class="font-extrabold text-[#2856C8]">Beneficios incluidos en el plan Premium</div>
+                  <p class="text-[11px] text-[#4A4D52] leading-relaxed">
+                    PDF en marca blanca (sin pie ni marca de agua de MiOficio), bloque de conformidad y firma del cliente, duplicación rápida de presupuestos, exportación CSV y respaldo completo en JSON.
+                  </p>
+                </div>
+              </div>
+
+              <div class="dash-card p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#6B6F76]">Sincronización en la Nube</h2>
+                  <span id="fb-estado-badge" class="text-[11px] font-bold bg-[#FFF3E6] text-[#FFA756] border border-[#FFE1C2] px-2.5 py-1 rounded-full">
+                    Desconectado
+                  </span>
+                </div>
+                <p class="text-xs text-[#6B6F76] leading-relaxed">
+                  Mientras configurás Firebase, tus datos se guardan automáticamente en este navegador. Al vincular Firebase Auth y Firestore, tu perfil y presupuestos quedarán sincronizados en la nube.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DE SEGUNDA VERIFICACIÓN PARA ELIMINAR CLIENTE -->
+  <div id="modal-confirmar-cliente" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="dash-card w-full max-w-md p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#FFF0F0] text-[#E11D48] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-[#202224]">Confirmar eliminación de cliente</h3>
+          <p class="text-xs text-[#6B6F76] mt-1 leading-relaxed">
+            Vas a eliminar permanentemente a <span id="confirmar-cliente-nombre" class="font-extrabold text-[#202224]"></span> de tu agenda.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-bold text-[#6B6F76]">
+          Segunda verificación: escribí <span class="font-extrabold text-[#202224]">ELIMINAR</span> para confirmar
+        </label>
+        <input id="confirmar-cliente-input" type="text" autocomplete="off" placeholder="Escribí ELIMINAR"
+          class="w-full text-xs border border-[#ECEEF2] rounded-xl px-3 py-2 focus:outline-none focus:border-[#E11D48]" />
+        <p id="confirmar-cliente-error" class="hidden text-[11px] font-bold text-[#E11D48]">
+          Escribí exactamente ELIMINAR para continuar.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="cerrarModalEliminarCliente()"
+          class="px-3.5 py-2 bg-[#F5F6FA] hover:bg-[#ECEEF2] text-xs font-bold text-[#4A4D52] rounded-xl">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarEliminacionCliente()"
+          class="px-3.5 py-2 bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold rounded-xl">
+          Eliminar cliente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOJA DE IMPRESIÓN / PDF -->
+  <div id="print-sheet"></div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-[#202224] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 translate-y-20 opacity-0 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'mioficio_data_ars_v2';
+
+    const ICON_TRASH_SVG = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
+    const LOGO_MIOFICIO_SVG = `<svg viewBox="0 0 100 110" class="w-full h-full" fill="none"><defs><linearGradient id="hexGradOficial" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0B2D7A"/><stop offset="55%" stop-color="#0052FF"/><stop offset="100%" stop-color="#1D7BFF"/></linearGradient></defs><polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexGradOficial)"/><path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/></svg>`;
+
+    const CAMPOS_POR_RUBRO = {
+      electricidad: [
+        { key: 'matricula', label: 'Matrícula:', placeholder: '---------' },
+        { key: 'tipo_obra', label: 'Obra:', placeholder: 'Vivienda / Local / Tablero' },
+        { key: 'potencia', label: 'Potencia:', placeholder: 'Ej. 6,3 kW / Monofásica' },
+        { key: 'bocas_circuitos', label: 'Bocas / Circuitos:', placeholder: 'Ej. 18 bocas / 4 térmicas' }
+      ],
+      plomeria_gas: [
+        { key: 'matricula', label: 'Matrícula:', placeholder: '---------' },
+        { key: 'instalacion', label: 'Instalación:', placeholder: 'Gas / Agua fría-caliente / Cloaca' },
+        { key: 'artefactos', label: 'Artefactos:', placeholder: 'Ej. Termotanque / Cocina / Grifería' },
+        { key: 'planos_prueba', label: 'Prueba / Plano:', placeholder: 'Hermeticidad / Aprobación' }
+      ],
+      refrigeracion: [
+        { key: 'matricula', label: 'Matrícula:', placeholder: '---------' },
+        { key: 'equipo', label: 'Equipo:', placeholder: 'Split / Multisplit / Cámara' },
+        { key: 'frigorias', label: 'Frigorías:', placeholder: 'Ej. 3000 / 4500 / 6000 fg' },
+        { key: 'refrigerante', label: 'Refrigerante:', placeholder: 'Ej. R410A / R32' }
+      ],
+      albanileria: [
+        { key: 'sector', label: 'Sector:', placeholder: 'Baño / Cocina / Patio / Obra' },
+        { key: 'superficie', label: 'Superficie:', placeholder: 'Ej. 24 m²' },
+        { key: 'materiales', label: 'Materiales:', placeholder: 'Incluidos / A cargo del cliente' },
+        { key: 'plazo_obra', label: 'Plazo:', placeholder: 'Ej. 10 días hábiles' }
+      ],
+      pintura: [
+        { key: 'superficie_tipo', label: 'Superficie:', placeholder: 'Interior / Frente / Medianera' },
+        { key: 'metros', label: 'Metros:', placeholder: 'Ej. 85 m²' },
+        { key: 'terminacion', label: 'Terminación:', placeholder: 'Látex / Sintético / Impermeab.' },
+        { key: 'manos', label: 'Manos:', placeholder: 'Ej. 2 manos + fijador' }
+      ],
+      carpinteria_herreria: [
+        { key: 'pieza', label: 'Trabajo:', placeholder: 'Portón / Reja / Deck / Mueble' },
+        { key: 'medidas', label: 'Medidas:', placeholder: 'Ej. 2,40 x 2,00 m' },
+        { key: 'material_perfil', label: 'Material:', placeholder: 'Hierro / Aluminio / Madera' },
+        { key: 'colocacion', label: 'Colocación:', placeholder: 'Incluida / En taller' }
+      ],
+      mecanica: [
+        { key: 'vehiculo', label: 'Vehículo:', placeholder: 'Marca / Modelo / Año' },
+        { key: 'patente', label: 'Dominio:', placeholder: 'Ej. AA123BB' },
+        { key: 'motor_mec', label: 'Motor:', placeholder: 'Ej. 1.6 Nafta / Diésel / GNC' },
+        { key: 'km', label: 'Kilometraje:', placeholder: 'Ej. 85.000 km' }
+      ],
+      nautica: [
+        { key: 'embarcacion', label: 'Embarcación:', placeholder: 'Ej. Lancha de recreo' },
+        { key: 'matricula', label: 'Matrícula:', placeholder: '---------' },
+        { key: 'motor', label: 'Motor:', placeholder: 'Ej. Fuera de borda 60 HP' },
+        { key: 'eslora_horas', label: 'Eslora / Horas:', placeholder: 'Ej. 5,20 m / 140 hs' }
+      ],
+      informatica: [
+        { key: 'equipo_red', label: 'Equipo / Red:', placeholder: 'PC / Notebook / CCTV / Wi-Fi' },
+        { key: 'cantidad_disp', label: 'Cantidad:', placeholder: 'Ej. 4 equipos / 6 cámaras' },
+        { key: 'sistema_diag', label: 'Sistema / Fallo:', placeholder: 'Windows / Linux / Red' },
+        { key: 'garantia_soporte', label: 'Soporte:', placeholder: 'En sitio / Remoto' }
+      ],
+      jardineria: [
+        { key: 'terreno', label: 'Espacio:', placeholder: 'Parque / Cerco / Riego' },
+        { key: 'dimensiones', label: 'Superficie:', placeholder: 'Ej. 300 m²' },
+        { key: 'retiro_ramas', label: 'Retiro de restos:', placeholder: 'Incluido / A cargo del cliente' },
+        { key: 'frecuencia_jard', label: 'Frecuencia:', placeholder: 'Puntual / Quincenal / Mensual' }
+      ],
+      limpieza: [
+        { key: 'espacio_limp', label: 'Lugar:', placeholder: 'Oficina / Obra / Consorcio' },
+        { key: 'metros_limp', label: 'Superficie:', placeholder: 'Ej. 120 m²' },
+        { key: 'frecuencia', label: 'Frecuencia:', placeholder: 'Única / Semanal / Mensual' },
+        { key: 'insumos_limp', label: 'Insumos:', placeholder: 'Incluidos / A convenir' }
+      ],
+      cerrajeria: [
+        { key: 'acceso', label: 'Cerradura / Vehículo:', placeholder: 'Puerta / Auto / Caja fuerte' },
+        { key: 'servicio_cer', label: 'Servicio:', placeholder: 'Apertura / Cambio / Llave chip' },
+        { key: 'marca_cerradura', label: 'Marca / Tipo:', placeholder: 'Ej. Doble paleta / Multipunto' },
+        { key: 'urgencia', label: 'Atención:', placeholder: 'Programada / Urgencia' }
+      ],
+      vidrieria: [
+        { key: 'abertura', label: 'Abertura / Vidrio:', placeholder: 'Ventana / DVH / Blindex' },
+        { key: 'medida_vid', label: 'Medidas:', placeholder: 'Ej. 1,50 x 1,20 m' },
+        { key: 'espesor_vid', label: 'Espesor / Línea:', placeholder: 'Ej. 4 mm / Módena / A30' },
+        { key: 'colocacion_vid', label: 'Colocación:', placeholder: 'Incluida / Retiro en local' }
+      ],
+      energia_solar: [
+        { key: 'matricula', label: 'Matrícula:', placeholder: '---------' },
+        { key: 'sistema_sol', label: 'Sistema:', placeholder: 'Termotanque / Fotovoltaico' },
+        { key: 'capacidad_sol', label: 'Capacidad:', placeholder: 'Ej. 200 L / 3 kW' },
+        { key: 'estructura_sol', label: 'Montaje:', placeholder: 'Techo / Suelo / Estructura' }
+      ],
+      fletes: [
+        { key: 'dominio_flete', label: 'Dominio:', placeholder: 'Patente unidad' },
+        { key: 'origen', label: 'Origen:', placeholder: 'Ciudad / Dirección' },
+        { key: 'destino', label: 'Destino:', placeholder: 'Ciudad / Dirección' },
+        { key: 'volumen_peso', label: 'Carga:', placeholder: 'Ej. 8 m³ / Ayudante' }
+      ],
+      carteleria: [
+        { key: 'formato', label: 'Soporte:', placeholder: 'Cartel / Ploteo / Lona / LED' },
+        { key: 'medidas_cart', label: 'Medidas:', placeholder: 'Ej. 3,00 x 0,80 m' },
+        { key: 'material_cart', label: 'Material:', placeholder: 'Lona front / Vinilo / Chapa' },
+        { key: 'instalacion_cart', label: 'Instalación:', placeholder: 'Incluida / Sin colocación' }
+      ]
+    };
+
+    let camposRubroDraft = {};
+
+    function obtenerDefinicionRubro(rubroKey) {
+      return CAMPOS_POR_RUBRO[rubroKey] || [];
+    }
+
+    function renderCasillasRubro(rubroKey, valoresIniciales = null) {
+      const box = document.getElementById('casillas-rubro-dinamicas');
+      if (!box) return;
+      const defs = obtenerDefinicionRubro(rubroKey);
+      if (valoresIniciales && typeof valoresIniciales === 'object') {
+        camposRubroDraft = { ...valoresIniciales };
+      }
+
+      if (!defs.length) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = defs.map(def => {
+        const val = camposRubroDraft[def.key] || '';
+        return `
+          <div class="flex items-center text-xs border border-[#ECEEF2] rounded-xl bg-white overflow-hidden focus-within:border-[#4880FF]">
+            <span class="px-2.5 py-2 bg-[#F5F6FA] text-[#4A4D52] font-extrabold border-r border-[#ECEEF2] shrink-0 select-none">${def.label}</span>
+            <input type="text" data-rubro-key="${def.key}" value="${val.replace(/"/g, '"')}"
+              oninput="camposRubroDraft['${def.key}'] = this.value"
+              placeholder="${def.placeholder}"
+              class="w-full text-xs px-2.5 py-2 focus:outline-none tabular-nums" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function alCambiarRubro(rubroKey) {
+      camposRubroDraft = {};
+      renderCasillasRubro(rubroKey);
+      const primerInput = document.querySelector('#casillas-rubro-dinamicas input');
+      if (primerInput) primerInput.focus();
+    }
+
+    function leerCasillasRubroActuales() {
+      const out = {};
+      document.querySelectorAll('#casillas-rubro-dinamicas input[data-rubro-key]').forEach(inp => {
+        const k = inp.dataset.rubroKey;
+        const v = inp.value.trim();
+        if (v) out[k] = v;
+      });
+      return out;
+    }
+
+    function obtenerMediosSeleccionados() {
+      const seleccionados = [];
+      if (document.getElementById('medio-transferencia')?.checked) seleccionados.push('Transferencia (CBU / Alias)');
+      if (document.getElementById('medio-efectivo')?.checked) seleccionados.push('Efectivo');
+      if (document.getElementById('medio-convenir')?.checked) seleccionados.push('A convenir');
+      return seleccionados;
+    }
+
+    function sincronizarBloqueTransferenciaEditor() {
+      const bloque = document.getElementById('bloque-transf-autocompletado');
+      const chkTransf = document.getElementById('medio-transferencia');
+      if (!bloque || !chkTransf) return;
+
+      const activa = Boolean(chkTransf.checked);
+      bloque.classList.toggle('hidden', !activa);
+
+      const neg = db.negocio || DATOS_BASE.negocio;
+      const titular = neg.titular || neg.razonSocial || neg.nombre || '-';
+      const banco = neg.banco || '-';
+      const alias = neg.alias || '-';
+      const cbu = neg.cbu || '-';
+
+      const setReadonlyVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = val;
+        el.readOnly = true;
+      };
+
+      setReadonlyVal('pres-transf-titular', titular);
+      setReadonlyVal('pres-transf-banco', banco);
+      setReadonlyVal('pres-transf-alias', alias);
+      setReadonlyVal('pres-transf-cbu', cbu);
+
+      const incCbu = document.getElementById('pres-incluir-cbu');
+      if (incCbu && activa) {
+        incCbu.checked = true;
+      }
+    }
+
+    function alCambiarMedioPago() {
+      sincronizarMedioPagoTexto();
+      sincronizarBloqueTransferenciaEditor();
+    }
+
+    function aplicarMediosSeleccionados(mediosArr, textoGuardado = '') {
+      const set = new Set(Array.isArray(mediosArr) ? mediosArr : []);
+      const txt = (textoGuardado || '').toLowerCase();
+      if (!set.size && txt) {
+        if (txt.includes('transfer')) set.add('Transferencia (CBU / Alias)');
+        if (txt.includes('efectivo')) set.add('Efectivo');
+        if (txt.includes('convenir')) set.add('A convenir');
+      }
+      if (!set.size && !txt) {
+        set.add('Transferencia (CBU / Alias)');
+      }
+
+      document.getElementById('medio-transferencia').checked = set.has('Transferencia (CBU / Alias)');
+      document.getElementById('medio-efectivo').checked = set.has('Efectivo');
+      document.getElementById('medio-convenir').checked = set.has('A convenir');
+
+      if (textoGuardado) {
+        document.getElementById('pres-pago').value = textoGuardado;
+      } else {
+        sincronizarMedioPagoTexto();
+      }
+      sincronizarBloqueTransferenciaEditor();
+    }
+
+    function sincronizarMedioPagoTexto() {
+      const sel = obtenerMediosSeleccionados();
+      const inp = document.getElementById('pres-pago');
+      if (inp) {
+        inp.value = sel.length ? sel.join(' / ') : 'A convenir';
+      }
+      const incCbu = document.getElementById('pres-incluir-cbu');
+      if (incCbu && sel.includes('Transferencia (CBU / Alias)')) {
+        incCbu.checked = true;
+      }
+    }
+
+    const DATOS_BASE = {
+      perfil: {
+        nombre: 'Juan Daniel Luna',
+        email: 'usuario@mioficio.com.ar',
+        telefono: '',
+        proveedor: 'Google',
+        uid: '',
+        plan: 'Gratis / Base',
+        firebaseConectado: false
+      },
+      negocio: {
+        nombre: 'SERVICIOS NÁUTICOS ROS',
+        tipoRazon: 'Persona Humana (Responsable Inscripto)',
+        razonSocial: 'Juan Pérez',
+        condicionIva: 'RESPONSABLE INSCRIPTO',
+        cuit: '20-12345678-9',
+        telefono: '03482 123456',
+        email: 'contacto@example.com',
+        direccion: 'Calle del Río 123, Alejandra, Santa Fe',
+        titular: 'Juan Pérez',
+        banco: 'Banco de ejemplo',
+        alias: 'SERVICIOS.ROS',
+        cbu: '0000000000000000000000',
+        logo: ''
+      },
+      clientes: [
+        { id: 'c1', nombre: 'Carlos Gómez', telefono: '03482 654321', cuit: '30-12345678-9', email: 'cliente@example.com', direccion: 'Calle Central 456, Alejandra', condicionIva: 'Consumidor final' },
+        { id: 'c2', nombre: 'Comercial Litoral S.R.L.', telefono: '5493416778899', cuit: '30-70985412-9', email: 'compras@litoral.com.ar', direccion: 'Rosario, Santa Fe', condicionIva: 'Responsable Inscripto' }
+      ],
+      catalogo: [
+        { id: 's1', codigo: '001', nombre: 'Mantenimiento preventivo del motor', unidad: 'Trabajo', precio: 600000 },
+        { id: 's2', codigo: '002', nombre: 'Filtro lubricante y conectores', unidad: 'Unidad', precio: 300000 },
+        { id: 's3', codigo: '003', nombre: 'Ajustes y prueba', unidad: 'Trabajo', precio: 100000 }
+      ],
+      presupuestos: [
+        {
+          id: 'p1',
+          numero: 'PRES-2026-0018',
+          fecha: '2026-10-02',
+          validez: 15,
+          clienteNombre: 'Carlos Gómez',
+          clienteCuit: '30-12345678-9',
+          clienteDireccion: 'Calle Central 456, Alejandra',
+          clienteCondicionIva: 'Consumidor final',
+          clienteTelefono: '03482 654321',
+          clienteEmail: 'cliente@example.com',
+          rubro: 'nautica',
+          titulo: '',
+          camposRubro: {
+            embarcacion: 'Lancha de recreo',
+            matricula: 'MAT-001',
+            motor: 'Fuera de borda 60 HP'
+          },
+          iva: 21,
+          sena: 0,
+          mediosPago: ['Transferencia (CBU / Alias)'],
+          formaPago: 'Transferencia (CBU / Alias)',
+          notas: '',
+          incluirCbu: true,
+          incluirConformidad: false,
+          marcaBlancaPdf: false,
+          esEjemploDemo: true,
+          estado: 'Aprobado',
+          items: [
+            { codigo: '001', descripcion: 'Mantenimiento preventivo del motor', cantidad: 1, unidad: 'Trabajo', precio: 600000, descuento: 10 },
+            { codigo: '002', descripcion: 'Filtro lubricante y conectores', cantidad: 1, unidad: 'Unidad', precio: 300000, descuento: 10 },
+            { codigo: '003', descripcion: 'Ajustes y prueba', cantidad: 1, unidad: 'Trabajo', precio: 100000, descuento: 10 }
+          ]
+        }
+      ],
+      tareas: [
+        { id: 't1', texto: 'Revisar presupuestos enviados esta semana', hecha: true },
+        { id: 't2', texto: 'Confirmar turno de entrega o visita', hecha: false }
+      ]
+    };
+
+    let db = cargarDB();
+    let editandoId = null;
+    let itemsDraft = [];
+    let filtroEstado = 'Todos';
+    let clientePendienteEliminarId = null;
+
+    function esUsuarioPremium() {
+      return Boolean(db && db.perfil && db.perfil.plan === 'Premium');
+    }
+
+    function exigirPremium(nombreFuncion) {
+      if (esUsuarioPremium()) return true;
+      toast(`"${nombreFuncion}" es una función del plan Premium`);
+      cambiarVista('perfil');
+      return false;
+    }
+
+    function cargarDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DATOS_BASE)),
+            ...parsed,
+            negocio: { ...DATOS_BASE.negocio, ...(parsed.negocio || {}) },
+            perfil: { ...DATOS_BASE.perfil, ...(parsed.perfil || {}) }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DATOS_BASE));
+    }
+
+    function salvarDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      document.getElementById('badge-count-presupuestos').textContent = db.presupuestos.length;
+      actualizarNotificacionesUI();
+      if (window.MiOficioCloudSave) {
+        window.MiOficioCloudSave(db);
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2500);
+    }
+
+    function toggleNotificaciones(ev) {
+      if (ev) ev.stopPropagation();
+      const panel = document.getElementById('panel-notificaciones');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        actualizarNotificacionesUI();
+      }
+    }
+
+    function actualizarNotificacionesUI() {
+      const enviados = (db.presupuestos || []).filter(p => p.estado === 'Enviado');
+      const pendientes = (db.tareas || []).filter(t => !t.hecha);
+      const totalAvisos = enviados.length + pendientes.length;
+
+      const badge = document.getElementById('notif-badge');
+      const resumen = document.getElementById('notif-resumen-texto');
+      const lista = document.getElementById('notif-lista');
+
+      if (badge) {
+        badge.textContent = String(totalAvisos);
+        badge.classList.toggle('hidden', totalAvisos === 0);
+      }
+      if (resumen) {
+        resumen.textContent = totalAvisos ? `${totalAvisos} ${totalAvisos === 1 ? 'aviso' : 'avisos'}` : 'Al día';
+      }
+      if (!lista) return;
+
+      if (!totalAvisos) {
+        lista.innerHTML = '<div class="p-4 text-center text-[#9CA3AF] font-semibold">No tenés notificaciones pendientes.</div>';
+        return;
+      }
+
+      const itemsHtml = [];
+
+      enviados.slice(0, 4).forEach(p => {
+        const { total } = calcTotales(p);
+        itemsHtml.push(`
+          <button type="button" onclick="document.getElementById('panel-notificaciones').classList.add('hidden'); editarPresupuesto('${p.id}');"
+            class="w-full text-left px-4 py-3 hover:bg-[#F5F6FA] transition block">
+            <div class="text-[11px] font-extrabold text-[#FFA756] uppercase">Presupuesto enviado</div>
+            <div class="font-bold text-[#202224] truncate mt-0.5">${p.clienteNombre} • ${p.numero}</div>
+            <div class="text-[11px] text-[#6B6F76] tabular-nums mt-0.5">Total: ${fmtMoney(total)}</div>
+          </button>
+        `);
+      });
+
+      pendientes.slice(0, 4).forEach(t => {
+        itemsHtml.push(`
+          <button type="button" onclick="document.getElementById('panel-notificaciones').classList.add('hidden'); cambiarVista('negocio');"
+            class="w-full text-left px-4 py-3 hover:bg-[#F5F6FA] transition block">
+            <div class="text-[11px] font-extrabold text-[#4880FF] uppercase">Recordatorio pendiente</div>
+            <div class="font-semibold text-[#202224] truncate mt-0.5">${t.texto}</div>
+          </button>
+        `);
+      });
+
+      lista.innerHTML = itemsHtml.join('');
+    }
+
+    window.MiOficioFirebaseHook = {
+      getPerfil: () => ({ ...db.perfil }),
+      vincularUsuarioFirebase: ({ uid, email, nombre, telefono, proveedor }) => {
+        db.perfil.uid = uid || '';
+        if (email) db.perfil.email = email;
+        if (nombre) db.perfil.nombre = nombre;
+        if (telefono) db.perfil.telefono = telefono;
+        if (proveedor) db.perfil.proveedor = proveedor;
+        db.perfil.firebaseConectado = Boolean(uid);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refrescarPerfilUI();
+      }
+    };
+
+    function obtenerHandleUsuario(per) {
+      const base = ((per && (per.nombre || (per.email ? per.email.split('@')[0] : ''))) || 'USUARIO')
+        .toString()
+        .trim()
+        .replace(/_+/g, ' ')
+        .replace(/\s+/g, ' ');
+      return '@' + (base || 'USUARIO').toUpperCase();
+    }
+
+    function refrescarPerfilUI() {
+      const per = db.perfil || DATOS_BASE.perfil;
+      const inicial = (per.nombre || 'U')[0].toUpperCase();
+      const premium = per.plan === 'Premium';
+
+      document.getElementById('topbar-perfil-inicial').textContent = inicial;
+      document.getElementById('topbar-perfil-nombre').textContent = per.nombre || 'Mi Perfil';
+
+      document.getElementById('per-avatar').textContent = inicial;
+      document.getElementById('per-resumen-nombre').textContent = per.nombre || 'Usuario MiOficio';
+      document.getElementById('per-resumen-email').textContent = per.email || '-';
+      document.getElementById('per-resumen-prov').textContent = per.proveedor || 'Google';
+      document.getElementById('per-resumen-uid').textContent = per.uid || 'sin-vincular';
+
+      const planEl = document.getElementById('per-resumen-plan');
+      planEl.textContent = premium ? 'Premium' : 'Gratis / Base';
+      planEl.className = premium ? 'font-extrabold text-[#4880FF]' : 'font-bold text-[#4880FF]';
+
+      const badge = document.getElementById('fb-estado-badge');
+      if (per.firebaseConectado && per.uid) {
+        badge.className = 'text-[11px] font-bold bg-[#E1F7F2] text-[#00B69B] border border-[#B5EDE0] px-2.5 py-1 rounded-full';
+        badge.textContent = 'Firebase Conectado';
+      } else {
+        badge.className = 'text-[11px] font-bold bg-[#FFF3E6] text-[#FFA756] border border-[#FFE1C2] px-2.5 py-1 rounded-full';
+        badge.textContent = 'Desconectado';
+      }
+
+      actualizarRelojYSaludo();
+    }
+
+    function cargarPerfilFormulario() {
+      const per = db.perfil || DATOS_BASE.perfil;
+      document.getElementById('per-nombre').value = per.nombre || '';
+      document.getElementById('per-email').value = per.email || '';
+      document.getElementById('per-telefono').value = per.telefono || '';
+      document.getElementById('per-proveedor').value = per.proveedor || 'Google';
+      document.getElementById('per-uid').value = per.uid || '';
+      document.getElementById('per-plan').value = per.plan || 'Gratis / Base';
+      refrescarPerfilUI();
+    }
+
+    function guardarPerfilPersonal() {
+      db.perfil.nombre = document.getElementById('per-nombre').value.trim() || 'Usuario MiOficio';
+      db.perfil.email = document.getElementById('per-email').value.trim();
+      db.perfil.telefono = document.getElementById('per-telefono').value.trim();
+      db.perfil.plan = document.getElementById('per-plan').value;
+      salvarDB();
+      refrescarPerfilUI();
+      toast('Perfil personal actualizado');
+    }
+
+    function actualizarRelojYSaludo() {
+      const ahora = new Date();
+      const hora = ahora.getHours();
+      let saludo = '¡BUENOS DÍAS!';
+      if (hora >= 12 && hora < 20) saludo = '¡BUENAS TARDES!';
+      else if (hora >= 20 || hora < 5) saludo = '¡BUENAS NOCHES!';
+
+      const handle = obtenerHandleUsuario(db.perfil);
+      const saludoEl = document.getElementById('saludo-dinamico');
+      if (saludoEl) {
+        saludoEl.innerHTML = `${saludo} <span class="text-[#4880FF] font-extrabold">${handle}</span>`;
+      }
+
+      document.getElementById('reloj-hora').textContent = ahora.toLocaleTimeString('es-AR', { hour12: false });
+      document.getElementById('reloj-fecha').textContent = ahora.toLocaleDateString('es-AR', {
+        weekday: 'short', day: 'numeric', month: 'short'
+      });
+    }
+
+    function fmtMoney(num, conEspacio = true) {
+      const val = Number(num) || 0;
+      const str = val.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      const sep = conEspacio ? ' ' : '';
+      return `$${sep}${str}`;
+    }
+
+    function fmtFechaCorta(iso) {
+      if (!iso) return '-';
+      const partes = iso.split('-');
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      return iso;
+    }
+
+    function sumarDiasFecha(iso, dias) {
+      if (!iso) return '-';
+      const d = new Date(`${iso}T12:00:00`);
+      if (isNaN(d.getTime())) return iso;
+      d.setDate(d.getDate() + (Number(dias) || 15));
+      return d.toLocaleDateString('es-AR');
+    }
+
+    function calcTotales(p) {
+      let subtotal = 0;
+      let descuentos = 0;
+      (p.items || []).forEach(it => {
+        const bruto = (Number(it.cantidad) || 0) * (Number(it.precio) || 0);
+        const desc = bruto * ((Number(it.descuento) || 0) / 100);
+        subtotal += bruto;
+        descuentos += desc;
+      });
+      const neto = subtotal - descuentos;
+      const ivaMonto = neto * ((Number(p.iva) || 0) / 100);
+      const total = neto + ivaMonto;
+      const sena = Math.min(total, Math.max(0, Number(p.sena) || 0));
+      const restante = Math.max(0, total - sena);
+      return { subtotal, descuentos, neto, ivaMonto, total, sena, restante };
+    }
+
+    function cambiarVista(vista) {
+      ['dashboard', 'nuevo', 'historial', 'clientes', 'catalogo', 'negocio', 'perfil'].forEach(v => {
+        document.getElementById(`vista-${v}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn) btn.classList.remove('active');
+      });
+      document.getElementById(`vista-${vista}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${vista}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (vista === 'dashboard') renderDashboard();
+      if (vista === 'historial') renderHistorial();
+      if (vista === 'clientes') renderClientes();
+      if (vista === 'catalogo') renderCatalogo();
+      if (vista === 'negocio') cargarNegocioUI();
+      if (vista === 'perfil') cargarPerfilFormulario();
+    }
+
+    function buscarEnPresupuestos(texto) {
+      const q = texto.trim().toLowerCase();
+      if (!q) return;
+      cambiarVista('historial');
+      renderHistorial(q);
+    }
+
+    function duplicarUltimoPresupuesto() {
+      if (!exigirPremium('Duplicar último presupuesto')) return;
+      if (!db.presupuestos.length) return iniciarNuevoPresupuesto();
+      duplicar(db.presupuestos[0].id, true);
+      cambiarVista('historial');
+    }
+
+    function renderDashboard() {
+      let totCot = 0, totApr = 0, totPen = 0, totSaldoCobrar = 0, cntApr = 0, cntPen = 0;
+
+      db.presupuestos.forEach(p => {
+        const { total, restante } = calcTotales(p);
+        totCot += total;
+        if (p.estado === 'Aprobado') {
+          totApr += total;
+          cntApr++;
+          totSaldoCobrar += restante;
+        } else if (p.estado === 'Enviado') {
+          totPen += total;
+          cntPen++;
+        }
+      });
+
+      const cantTotal = db.presupuestos.length;
+      const pct = cantTotal ? Math.round((cntApr / cantTotal) * 100) : 0;
+
+      document.getElementById('kpi-cotizado').textContent = fmtMoney(totCot);
+      document.getElementById('kpi-cotizado-sub').textContent = `${cantTotal} ${cantTotal === 1 ? 'presupuesto total' : 'presupuestos totales'}`;
+      document.getElementById('kpi-aprobado').textContent = fmtMoney(totApr);
+      document.getElementById('kpi-aprobado-cant').textContent = `${cntApr} ${cntApr === 1 ? 'aceptado' : 'aceptados'}`;
+      document.getElementById('kpi-pendiente').textContent = fmtMoney(totPen);
+      document.getElementById('kpi-pendiente-cant').textContent = `${cntPen} enviados`;
+      document.getElementById('kpi-efectividad').textContent = `${pct}%`;
+      document.getElementById('kpi-saldo-cobrar').textContent = `Por cobrar: ${fmtMoney(totSaldoCobrar)}`;
+
+      dibujarGrafico(totCot, totApr);
+      renderTareasDash();
+      renderSeguimientoDash();
+      renderRecientesDash();
+    }
+
+    function renderSeguimientoDash() {
+      const enviados = db.presupuestos.filter(p => p.estado === 'Enviado');
+      document.getElementById('badge-enviados-dash').textContent = `${enviados.length} enviados`;
+      const box = document.getElementById('dash-seguimiento-lista');
+
+      if (!enviados.length) {
+        box.innerHTML = `
+          <div class="py-4 px-3 rounded-xl bg-[#F5F6FA] flex flex-col items-center justify-center text-center gap-1.5">
+            <div class="w-8 h-8 rounded-full bg-white border border-[#ECEEF2] text-[#9CA3AF] flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+            <div class="text-xs text-[#6B6F76] font-semibold">No hay presupuestos pendientes de respuesta.</div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = enviados.slice(0, 2).map(p => {
+        const { total } = calcTotales(p);
+        return `
+          <div class="p-2.5 rounded-xl border border-[#ECEEF2] bg-[#F5F6FA]/70 flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#202224] truncate">${p.clienteNombre}</div>
+              <div class="text-[11px] text-[#6B6F76] tabular-nums truncate">${p.numero} • ${fmtMoney(total)}</div>
+            </div>
+            <button onclick="enviarWhatsAppPorId('${p.id}')" class="shrink-0 px-2.5 py-1 text-[11px] font-bold bg-[#E1F7F2] text-[#00B69B] rounded-lg hover:bg-[#CFF2EA]">
+              Recordar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enviarWhatsAppPorId(id) {
+      const p = db.presupuestos.find(x => x.id === id);
+      if (p) enviarWhatsApp(p);
+    }
+
+    function dibujarGrafico(totCot, totApr) {
+      const meses = ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const escCot = [0.33, 0.44, 0.55, 0.67, 0.83, 1];
+      const escApr = [0.33, 0.44, 0.55, 0.67, 0.83, 1];
+      const baseC = Math.max(totCot, 1089000);
+      const baseA = Math.max(totApr, 1089000);
+      const maxV = Math.max(...escCot.map(f => baseC * f), 1);
+
+      let svg = '<svg viewBox="0 0 600 185" class="w-full h-full overflow-visible">';
+      for (let i = 0; i <= 3; i++) {
+        const y = 14 + i * 38;
+        svg += `<line x1="20" y1="${y}" x2="585" y2="${y}" stroke="#ECEEF2" stroke-dasharray="4 4" stroke-width="1"/>`;
+      }
+      escCot.forEach((f, i) => {
+        const x = 52 + i * 90;
+        const cVal = Math.round(baseC * f);
+        const aVal = Math.round(baseA * escApr[i]);
+        const hC = Math.max(12, (cVal / maxV) * 116);
+        const hA = Math.max(12, (aVal / maxV) * 116);
+        svg += `
+          <rect x="${x}" y="${130 - hC}" width="24" height="${hC}" rx="8" fill="#4880FF">
+            <title>${meses[i]} Cotizado: ${fmtMoney(cVal)}</title>
+          </rect>
+          <rect x="${x + 28}" y="${130 - hA}" width="24" height="${hA}" rx="8" fill="#00B69B">
+            <title>${meses[i]} Aprobado: ${fmtMoney(aVal)}</title>
+          </rect>
+          <text x="${x + 26}" y="155" text-anchor="middle" fill="#6B6F76" font-size="11.5" font-weight="700">${meses[i]}</text>
+        `;
+      });
+      svg += '</svg>';
+      document.getElementById('grafico-barras').innerHTML = svg;
+    }
+
+    function renderTareasDash() {
+      const box = document.getElementById('dash-tareas');
+      if (!db.tareas.length) {
+        box.innerHTML = '<div class="text-xs text-[#9CA3AF] py-2 text-center">Sin pendientes.</div>';
+        return;
+      }
+      box.innerHTML = db.tareas.slice(0, 3).map(t => `
+        <label class="flex items-start gap-2 p-2 rounded-xl border border-[#ECEEF2] hover:bg-[#F5F6FA] cursor-pointer">
+          <input type="checkbox" ${t.hecha ? 'checked' : ''} onchange="toggleTarea('${t.id}')" class="mt-0.5 rounded text-[#4880FF]" />
+          <span class="text-xs font-semibold leading-snug ${t.hecha ? 'line-through text-[#9CA3AF]' : 'text-[#202224]'}">${t.texto}</span>
+        </label>
+      `).join('');
+    }
+
+    function agregarTareaDash() {
+      const inp = document.getElementById('dash-tarea-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      db.tareas.unshift({ id: 't' + Date.now(), texto: txt, hecha: false });
+      inp.value = '';
+      salvarDB();
+      renderTareasDash();
+    }
+
+    function badgeEstado(estado) {
+      const map = {
+        Aprobado: 'bg-[#E1F7F2] text-[#00B69B]',
+        Enviado: 'bg-[#FFF3E6] text-[#FFA756]',
+        Borrador: 'bg-[#F5F6FA] text-[#6B6F76]',
+        Rechazado: 'bg-[#FFF0F0] text-[#E11D48]'
+      };
+      return `<span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold truncate max-w-full ${map[estado] || map.Borrador}">${estado}</span>`;
+    }
+
+    function formatearReferenciaResumen(p) {
+      const defs = obtenerDefinicionRubro(p.rubro);
+      const cr = p.camposRubro || {};
+      const partesCasillas = defs
+        .map(d => {
+          const v = cr[d.key] || '';
+          return v ? `${d.label} ${v}` : '';
+        })
+        .filter(Boolean);
+      return [p.titulo, ...partesCasillas].filter(Boolean).join(' • ');
+    }
+
+    function renderRecientesDash() {
+      const tb = document.getElementById('dash-recientes-tbody');
+      if (!db.presupuestos.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-[#9CA3AF]">Sin presupuestos aún.</td></tr>';
+        return;
+      }
+      tb.innerHTML = db.presupuestos.slice(0, 4).map(p => {
+        const { total } = calcTotales(p);
+        const refTexto = formatearReferenciaResumen(p);
+        return `
+          <tr class="hover:bg-[#F5F6FA]/70">
+            <td class="py-2.5 px-5 font-extrabold text-[#202224] tabular-nums truncate">${p.numero}</td>
+            <td class="py-2.5 px-2 font-bold text-[#202224] truncate">${p.clienteNombre}</td>
+            <td class="py-2.5 px-2 text-[#6B6F76] font-semibold truncate">${refTexto || '-'}</td>
+            <td class="py-2.5 px-2 font-extrabold text-[#202224] tabular-nums text-right whitespace-nowrap">${fmtMoney(total)}</td>
+            <td class="py-2.5 px-2 text-center">${badgeEstado(p.estado)}</td>
+            <td class="py-2.5 px-5 text-right">
+              <div class="inline-flex items-center justify-end gap-2.5 whitespace-nowrap">
+                <button onclick="editarPresupuesto('${p.id}')" class="text-xs font-bold text-[#4880FF] hover:underline">Editar</button>
+                <button onclick="imprimirPorId('${p.id}')" class="text-xs font-bold text-[#6B6F76] hover:underline">PDF</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function iniciarNuevoPresupuesto() {
+      editandoId = null;
+      camposRubroDraft = {};
+      const num = `PRES-2026-${String(db.presupuestos.length + 18).padStart(4, '0')}`;
+      document.getElementById('editor-titulo-pantalla').textContent = 'Nuevo Presupuesto';
+      document.getElementById('editor-numero').textContent = num;
+      document.getElementById('pres-estado').value = 'Borrador';
+      document.getElementById('pres-cliente-select').value = '';
+      document.getElementById('pres-cliente-nombre').value = '';
+      document.getElementById('pres-cliente-cuit').value = '';
+      document.getElementById('pres-cliente-dir').value = '';
+      document.getElementById('pres-cliente-iva').value = 'Consumidor final';
+      document.getElementById('pres-cliente-tel').value = '';
+      document.getElementById('pres-cliente-email').value = '';
+      document.getElementById('pres-rubro').value = '';
+      document.getElementById('pres-titulo').value = '';
+      renderCasillasRubro('');
+      document.getElementById('pres-fecha').value = new Date().toISOString().split('T')[0];
+      document.getElementById('pres-validez').value = 15;
+      aplicarMediosSeleccionados(['Transferencia (CBU / Alias)'], '');
+      document.getElementById('pres-iva').value = '21';
+      document.getElementById('pres-sena').value = 0;
+      document.getElementById('pres-notas').value = '';
+      document.getElementById('pres-incluir-cbu').checked = true;
+      document.getElementById('pres-incluir-conformidad').checked = false;
+
+      itemsDraft = [{ codigo: '001', descripcion: '', cantidad: 1, unidad: 'Trabajo', precio: 0, descuento: 0 }];
+      cargarCombosEditor();
+      renderFilas();
+      recalcularEditor();
+      cambiarVista('nuevo');
+    }
+
+    function editarPresupuesto(id) {
+      const p = db.presupuestos.find(x => x.id === id);
+      if (!p) return;
+      editandoId = p.id;
+      document.getElementById('editor-titulo-pantalla').textContent = 'Editar Presupuesto';
+      document.getElementById('editor-numero').textContent = p.numero;
+      document.getElementById('pres-estado').value = p.estado;
+      document.getElementById('pres-cliente-nombre').value = p.clienteNombre;
+      document.getElementById('pres-cliente-cuit').value = p.clienteCuit || '';
+      document.getElementById('pres-cliente-dir').value = p.clienteDireccion || '';
+      document.getElementById('pres-cliente-iva').value = p.clienteCondicionIva || 'Consumidor final';
+      document.getElementById('pres-cliente-tel').value = p.clienteTelefono || '';
+      document.getElementById('pres-cliente-email').value = p.clienteEmail || '';
+      const rubroActual = p.rubro || '';
+      document.getElementById('pres-rubro').value = rubroActual;
+      document.getElementById('pres-titulo').value = p.titulo || '';
+      renderCasillasRubro(rubroActual, p.camposRubro || {});
+
+      document.getElementById('pres-fecha').value = p.fecha;
+      document.getElementById('pres-validez').value = p.validez || 15;
+      aplicarMediosSeleccionados(p.mediosPago, p.formaPago || '');
+      document.getElementById('pres-iva').value = String(p.iva ?? 21);
+      document.getElementById('pres-sena').value = Number(p.sena) || 0;
+      document.getElementById('pres-notas').value = p.notas || '';
+      document.getElementById('pres-incluir-cbu').checked = p.incluirCbu !== false;
+      document.getElementById('pres-incluir-conformidad').checked = Boolean(p.incluirConformidad);
+
+      itemsDraft = JSON.parse(JSON.stringify(p.items || []));
+      if (!itemsDraft.length) itemsDraft.push({ codigo: '001', descripcion: '', cantidad: 1, unidad: 'Trabajo', precio: 0, descuento: 0 });
+      cargarCombosEditor();
+      renderFilas();
+      recalcularEditor();
+      cambiarVista('nuevo');
+    }
+
+    function cargarCombosEditor() {
+      document.getElementById('pres-cliente-select').innerHTML =
+        '<option value="">-- Escribir manualmente --</option>' +
+        db.clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+
+      document.getElementById('cat-rapido-select').innerHTML =
+        '<option value="">+ Desde Precios y Servicios...</option>' +
+        db.catalogo.map(s => `<option value="${s.id}">${s.codigo ? `[${s.codigo}] ` : ''}${s.nombre} (${fmtMoney(s.precio)})</option>`).join('');
+    }
+
+    function elegirCliente(id) {
+      const c = db.clientes.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('pres-cliente-nombre').value = c.nombre || '';
+      document.getElementById('pres-cliente-cuit').value = c.cuit || '';
+      document.getElementById('pres-cliente-dir').value = c.direccion || '';
+      document.getElementById('pres-cliente-iva').value = c.condicionIva || 'Consumidor final';
+      document.getElementById('pres-cliente-tel').value = c.telefono || '';
+      document.getElementById('pres-cliente-email').value = c.email || '';
+    }
+
+    function toggleClienteRapido() {
+      document.getElementById('panel-cliente-rapido').classList.toggle('hidden');
+    }
+
+    function guardarClienteRapido() {
+      const nombre = document.getElementById('rap-nombre').value.trim();
+      if (!nombre) return toast('Ingresa el nombre del cliente');
+      const nuevo = {
+        id: 'c' + Date.now(),
+        nombre,
+        telefono: document.getElementById('rap-tel').value.trim(),
+        cuit: document.getElementById('rap-cuit').value.trim(),
+        email: '',
+        direccion: '',
+        condicionIva: 'Consumidor final'
+      };
+      db.clientes.unshift(nuevo);
+      salvarDB();
+      cargarCombosEditor();
+      document.getElementById('pres-cliente-select').value = nuevo.id;
+      document.getElementById('pres-cliente-nombre').value = nuevo.nombre;
+      document.getElementById('pres-cliente-tel').value = nuevo.telefono;
+      document.getElementById('pres-cliente-cuit').value = nuevo.cuit;
+      document.getElementById('panel-cliente-rapido').classList.add('hidden');
+      document.getElementById('rap-nombre').value = '';
+      document.getElementById('rap-tel').value = '';
+      document.getElementById('rap-cuit').value = '';
+      toast('Cliente guardado');
+    }
+
+    function insertarDesdeCatalogo() {
+      const id = document.getElementById('cat-rapido-select').value;
+      const item = db.catalogo.find(x => x.id === id);
+      if (!item) return;
+
+      if (itemsDraft.length === 1 && !itemsDraft[0].descripcion && itemsDraft[0].precio === 0) itemsDraft = [];
+      const cod = item.codigo || String(itemsDraft.length + 1).padStart(3, '0');
+      itemsDraft.push({ codigo: cod, descripcion: item.nombre, cantidad: 1, unidad: item.unidad, precio: item.precio, descuento: 0 });
+      document.getElementById('cat-rapido-select').value = '';
+      renderFilas();
+      recalcularEditor();
+    }
+
+    function agregarFila() {
+      const cod = String(itemsDraft.length + 1).padStart(3, '0');
+      itemsDraft.push({ codigo: cod, descripcion: '', cantidad: 1, unidad: 'Trabajo', precio: 0, descuento: 0 });
+      renderFilas();
+    }
+
+    function borrarFila(i) {
+      itemsDraft.splice(i, 1);
+      if (!itemsDraft.length) itemsDraft.push({ codigo: '001', descripcion: '', cantidad: 1, unidad: 'Trabajo', precio: 0, descuento: 0 });
+      renderFilas();
+      recalcularEditor();
+    }
+
+    function calcImporteFila(it, ivaPct) {
+      const bruto = (Number(it.cantidad) || 0) * (Number(it.precio) || 0);
+      const desc = bruto * ((Number(it.descuento) || 0) / 100);
+      const neto = bruto - desc;
+      return neto * (1 + (Number(ivaPct) || 0) / 100);
+    }
+
+    function setCampoFila(i, campo, val) {
+      itemsDraft[i][campo] = (campo === 'codigo' || campo === 'descripcion' || campo === 'unidad') ? val : (Number(val) || 0);
+      recalcularEditor();
+      const ivaPct = Number(document.getElementById('pres-iva').value) || 0;
+      const imp = calcImporteFila(itemsDraft[i], ivaPct);
+      const cell = document.getElementById(`sub-fila-${i}`);
+      if (cell) cell.textContent = fmtMoney(imp);
+    }
+
+    function renderFilas() {
+      const ivaPct = Number(document.getElementById('pres-iva').value) || 0;
+      document.getElementById('tbody-items').innerHTML = itemsDraft.map((it, i) => {
+        const imp = calcImporteFila(it, ivaPct);
+        return `
+          <tr>
+            <td class="py-1.5 px-1.5"><input type="text" value="${it.codigo || ''}" oninput="setCampoFila(${i},'codigo',this.value)" placeholder="001" class="w-full text-center text-xs border border-[#ECEEF2] rounded-xl px-1.5 py-1.5 tabular-nums" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${it.descripcion}" oninput="setCampoFila(${i},'descripcion',this.value)" placeholder="Descripción del producto o servicio..." class="w-full text-xs border border-[#ECEEF2] rounded-xl px-2.5 py-1.5" /></td>
+            <td class="py-1.5 px-1.5"><input type="number" min="0" step="0.5" value="${it.cantidad}" oninput="setCampoFila(${i},'cantidad',this.value)" class="w-full text-xs text-center border border-[#ECEEF2] rounded-xl px-1.5 py-1.5 tabular-nums" /></td>
+            <td class="py-1.5 px-1.5"><input type="number" min="0" step="1" value="${it.precio}" oninput="setCampoFila(${i},'precio',this.value)" class="w-full text-xs text-right border border-[#ECEEF2] rounded-xl px-2 py-1.5 tabular-nums font-semibold" /></td>
+            <td class="py-1.5 px-1.5"><input type="number" min="0" max="100" value="${it.descuento}" oninput="setCampoFila(${i},'descuento',this.value)" class="w-full text-xs text-center border border-[#ECEEF2] rounded-xl px-1.5 py-1.5 tabular-nums" /></td>
+            <td id="sub-fila-${i}" class="py-1.5 px-2.5 text-right text-xs font-extrabold text-[#202224] tabular-nums">${fmtMoney(imp)}</td>
+            <td class="py-1.5 px-1 text-center"><button type="button" onclick="borrarFila(${i})" aria-label="Eliminar fila" class="text-[#9CA3AF] hover:text-[#E11D48] p-1 inline-flex items-center justify-center">${ICON_TRASH_SVG}</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function recalcularEditor() {
+      const iva = Number(document.getElementById('pres-iva').value) || 0;
+      const sena = Number(document.getElementById('pres-sena').value) || 0;
+      const c = calcTotales({ items: itemsDraft, iva, sena });
+
+      document.getElementById('tot-subtotal').textContent = fmtMoney(c.subtotal);
+      document.getElementById('tot-descuentos').textContent = `- ${fmtMoney(c.descuentos)}`;
+      document.getElementById('tot-neto').textContent = fmtMoney(c.neto);
+      document.getElementById('tot-iva-pct').textContent = iva;
+      document.getElementById('tot-iva-monto').textContent = fmtMoney(c.ivaMonto);
+      document.getElementById('tot-sena').textContent = `- ${fmtMoney(c.sena)}`;
+      document.getElementById('tot-restante').textContent = fmtMoney(c.restante);
+      document.getElementById('tot-final').textContent = fmtMoney(c.total);
+
+      itemsDraft.forEach((it, i) => {
+        const cell = document.getElementById(`sub-fila-${i}`);
+        if (cell) cell.textContent = fmtMoney(calcImporteFila(it, iva));
+      });
+    }
+
+    function leerFormularioPresupuesto() {
+      const quiereConformidad = document.getElementById('pres-incluir-conformidad').checked;
+      const previo = editandoId ? db.presupuestos.find(x => x.id === editandoId) : null;
+      const rubroVal = document.getElementById('pres-rubro').value;
+      const cr = leerCasillasRubroActuales();
+      const mediosPago = obtenerMediosSeleccionados();
+      const formaPagoTexto = document.getElementById('pres-pago').value.trim() || (mediosPago.length ? mediosPago.join(' / ') : 'A convenir');
+      const transfActiva = mediosPago.includes('Transferencia (CBU / Alias)');
+      return {
+        id: editandoId || 'p' + Date.now(),
+        numero: document.getElementById('editor-numero').textContent,
+        fecha: document.getElementById('pres-fecha').value || new Date().toISOString().split('T')[0],
+        validez: Number(document.getElementById('pres-validez').value) || 15,
+        clienteNombre: document.getElementById('pres-cliente-nombre').value.trim() || 'Cliente General',
+        clienteCuit: document.getElementById('pres-cliente-cuit').value.trim(),
+        clienteDireccion: document.getElementById('pres-cliente-dir').value.trim(),
+        clienteCondicionIva: document.getElementById('pres-cliente-iva').value || 'Consumidor final',
+        clienteTelefono: document.getElementById('pres-cliente-tel').value.trim(),
+        clienteEmail: document.getElementById('pres-cliente-email').value.trim(),
+        rubro: rubroVal,
+        titulo: document.getElementById('pres-titulo').value.trim(),
+        camposRubro: cr,
+        iva: Number(document.getElementById('pres-iva').value) || 0,
+        sena: Number(document.getElementById('pres-sena').value) || 0,
+        mediosPago,
+        formaPago: formaPagoTexto,
+        notas: document.getElementById('pres-notas').value.trim(),
+        incluirCbu: transfActiva ? true : document.getElementById('pres-incluir-cbu').checked,
+        incluirConformidad: quiereConformidad && esUsuarioPremium(),
+        marcaBlancaPdf: esUsuarioPremium(),
+        esEjemploDemo: Boolean(previo && previo.esEjemploDemo),
+        estado: document.getElementById('pres-estado').value,
+        items: itemsDraft.filter(it => it.descripcion.trim() !== '' || it.precio > 0)
+      };
+    }
+
+    function guardarPresupuesto() {
+      const quiereConformidad = document.getElementById('pres-incluir-conformidad').checked;
+      if (quiereConformidad && !esUsuarioPremium()) {
+        toast('La conformidad y firma en PDF es una función Premium');
+        cambiarVista('perfil');
+        return;
+      }
+
+      const obj = leerFormularioPresupuesto();
+      if (!obj.items.length) return toast('Agrega al menos un ítem');
+
+      if (editandoId) {
+        const idx = db.presupuestos.findIndex(x => x.id === editandoId);
+        if (idx !== -1) db.presupuestos[idx] = obj;
+      } else {
+        db.presupuestos.unshift(obj);
+        editandoId = obj.id;
+      }
+      salvarDB();
+      toast(`Presupuesto ${obj.numero} guardado`);
+      cambiarVista('historial');
+    }
+
+    function construirBarraReferenciaPdf(p) {
+      const defs = obtenerDefinicionRubro(p.rubro);
+      const cr = p.camposRubro || {};
+      const itemsCasillas = defs
+        .map(d => {
+          const val = cr[d.key] || '';
+          return val ? `<div><span style="font-weight:800;">${d.label}</span> <span style="font-weight:500;">${val}</span></div>` : '';
+        })
+        .filter(Boolean);
+
+      if (!p.titulo && !itemsCasillas.length) return '';
+
+      const cols = Math.min(Math.max(itemsCasillas.length, 1), 4);
+      const casillasHtml = itemsCasillas.length
+        ? `<div style="display:grid;grid-template-columns:repeat(${cols}, minmax(0, 1fr));gap:10px;${p.titulo ? 'margin-top:6px;padding-top:6px;border-top:1px dashed #CBD5E1;' : ''}">${itemsCasillas.join('')}</div>`
+        : '';
+
+      return `
+        <div style="padding:8px 16px;border-bottom:1.5px solid #1E293B;font-size:12px;">
+          ${p.titulo ? `<div><span style="font-weight:800;">Trabajo / Referencia:</span> <span style="font-weight:700;">${p.titulo}</span></div>` : ''}
+          ${casillasHtml}
+        </div>
+      `;
+    }
+
+    function imprimirPDF(objDado = null) {
+      const p = objDado || leerFormularioPresupuesto();
+      const neg = db.negocio || DATOS_BASE.negocio;
+      const c = calcTotales(p);
+      const ivaPct = Number(p.iva) || 0;
+      const bonifTotalPct = c.subtotal > 0 ? Math.round((c.descuentos / c.subtotal) * 100) : 0;
+      const validoHasta = sumarDiasFecha(p.fecha, p.validez || 15);
+      const fechaEmision = fmtFechaCorta(p.fecha);
+      const razonEmisor = neg.razonSocial || neg.nombre || 'MiOficio';
+      const condicionIvaEmisor = neg.condicionIva || (neg.tipoRazon && neg.tipoRazon.toLowerCase().includes('monotributo') ? 'MONOTRIBUTISTA' : 'RESPONSABLE INSCRIPTO');
+      const mostrarMarcaPropia = !esUsuarioPremium();
+      const mediosArr = Array.isArray(p.mediosPago) && p.mediosPago.length
+        ? p.mediosPago
+        : (p.formaPago ? [p.formaPago] : []);
+      const mostrarDatosBancarios = Boolean(p.incluirCbu) || mediosArr.includes('Transferencia (CBU / Alias)');
+
+      const filas = (p.items || []).map((it, idx) => {
+        const cod = it.codigo || String(idx + 1).padStart(3, '0');
+        const bonif = Number(it.descuento) || 0;
+        const impFinal = calcImporteFila(it, ivaPct);
+        return `
+          <tr style="border-bottom:1px solid #CBD5E1;">
+            <td style="padding:9px 12px;font-size:12.5px;color:#1E293B;font-variant-numeric:tabular-nums;">${cod}</td>
+            <td style="padding:9px 12px;font-size:12.5px;color:#0F172A;font-weight:500;">${it.descripcion}</td>
+            <td style="padding:9px 12px;font-size:12.5px;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;">${it.cantidad}</td>
+            <td style="padding:9px 12px;font-size:12.5px;color:#0F172A;text-align:right;font-variant-numeric:tabular-nums;">${fmtMoney(it.precio, false)}</td>
+            <td style="padding:9px 12px;font-size:12.5px;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;">${bonif}%</td>
+            <td style="padding:9px 12px;font-size:12.5px;color:#0F172A;text-align:center;font-variant-numeric:tabular-nums;">${ivaPct}%</td>
+            <td style="padding:9px 12px;font-size:12.5px;font-weight:700;color:#0F172A;text-align:right;font-variant-numeric:tabular-nums;">${fmtMoney(impFinal, false)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const detalleBancarioHtml = mostrarDatosBancarios ? `
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #CBD5E1;">
+          <div style="font-size:11px;font-weight:800;color:#334155;text-transform:uppercase;margin-bottom:4px;">DATOS PARA TRANSFERENCIA:</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;color:#0F172A;line-height:1.55;">
+            <tr><td style="padding:1px 10px 1px 0;color:#475569;width:120px;font-weight:600;">Titular:</td><td style="padding:1px 0;font-weight:700;">${neg.titular || razonEmisor}</td></tr>
+            <tr><td style="padding:1px 10px 1px 0;color:#475569;font-weight:600;">Banco / entidad:</td><td style="padding:1px 0;font-weight:500;">${neg.banco || '-'}</td></tr>
+            <tr><td style="padding:1px 10px 1px 0;color:#475569;font-weight:600;">Alias:</td><td style="padding:1px 0;font-weight:800;">${neg.alias || '-'}</td></tr>
+            <tr><td style="padding:1px 10px 1px 0;color:#475569;font-weight:600;">CBU:</td><td style="padding:1px 0;font-weight:600;font-variant-numeric:tabular-nums;">${neg.cbu || '-'}</td></tr>
+          </table>
+        </div>
+      ` : '';
+
+      const bloqueTransferencia = `
+        <div style="font-size:12px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.35px;margin-bottom:8px;">MEDIOS Y CONDICIONES DE PAGO:</div>
+        <div style="font-size:12px;color:#0F172A;line-height:1.5;">
+          ${mediosArr.length ? `<div><strong>Medios aceptados:</strong> ${mediosArr.join(' • ')}</div>` : ''}
+          ${(p.formaPago && p.formaPago !== mediosArr.join(' / ')) ? `<div style="margin-top:3px;"><strong>Detalle de pago:</strong> ${p.formaPago}</div>` : ''}
+          ${(!mediosArr.length && !p.formaPago) ? '<div><strong>Forma de pago:</strong> A convenir</div>' : ''}
+          ${p.notas ? `<div style="margin-top:5px;"><strong>Observaciones:</strong> ${p.notas}</div>` : ''}
+        </div>
+        ${detalleBancarioHtml}
+      `;
+
+      const bloqueConformidad = (p.incluirConformidad && esUsuarioPremium()) ? `
+        <div style="padding:10px 16px;border-bottom:1.5px solid #1E293B;background:#F8FAFC;">
+          <div style="font-size:10.5px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">
+            CONFORMIDAD Y ACEPTACIÓN DE LA PROPUESTA
+          </div>
+          <div style="font-size:10.5px;color:#334155;line-height:1.4;margin-bottom:16px;">
+            La aceptación expresa por escrito o mensaje electrónico, o el pago de la seña/anticipo, implica conformidad con los ítems, precios y condiciones indicadas hasta la fecha de validez (${validoHasta}).
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;font-size:10.5px;color:#334155;">
+            <div style="border-top:1px solid #475569;padding-top:4px;">Lugar y fecha de aceptación</div>
+            <div style="border-top:1px solid #475569;padding-top:4px;">Aclaración / DNI o CUIT</div>
+            <div style="border-top:1px solid #475569;padding-top:4px;">Firma del cliente / conformado</div>
+          </div>
+        </div>
+      ` : '';
+
+      const marcaAguaHtml = mostrarMarcaPropia ? `
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:0.18;padding-top:68px;">
+          <div style="display:flex;align-items:center;gap:14px;transform:rotate(-8deg);">
+            <svg width="78" height="86" viewBox="0 0 100 110" fill="none">
+              <defs>
+                <linearGradient id="hexGradWatermark" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B2D7A"/>
+                  <stop offset="55%" stop-color="#0052FF"/>
+                  <stop offset="100%" stop-color="#1D7BFF"/>
+                </linearGradient>
+              </defs>
+              <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexGradWatermark)"/>
+              <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size:56px;font-weight:800;color:#475569;letter-spacing:-1.2px;">MiOficio</span>
+          </div>
+        </div>
+      ` : '';
+
+      const pieMarcaHtml = mostrarMarcaPropia ? `
+        <div style="display:flex;align-items:center;gap:7px;font-weight:700;color:#0052FF;font-size:12px;">
+          <svg width="20" height="22" viewBox="0 0 100 110" fill="none">
+            <defs>
+              <linearGradient id="hexGradFooter" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0B2D7A"/>
+                <stop offset="55%" stop-color="#0052FF"/>
+                <stop offset="100%" stop-color="#1D7BFF"/>
+              </linearGradient>
+            </defs>
+            <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexGradFooter)"/>
+            <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+          </svg>
+          <span>Generado con MiOficio</span>
+        </div>
+      ` : `<div style="font-weight:700;color:#0F172A;font-size:12px;">${neg.nombre || razonEmisor}</div>`;
+
+      const derechaColumnaHtml = p.esEjemploDemo
+        ? `
+          <tr><td style="padding:3px 10px 3px 0;font-weight:700;width:132px;">Fecha de emisión:</td><td style="padding:3px 0;font-variant-numeric:tabular-nums;">${fechaEmision}</td></tr>
+          <tr><td style="padding:3px 10px 3px 0;font-weight:700;">Moneda:</td><td style="padding:3px 0;font-weight:700;">ARS</td></tr>
+        `
+        : `
+          <tr><td style="padding:3px 10px 3px 0;font-weight:700;width:132px;">Fecha de emisión:</td><td style="padding:3px 0;font-variant-numeric:tabular-nums;">${fechaEmision}</td></tr>
+          <tr><td style="padding:3px 10px 3px 0;font-weight:700;">Moneda:</td><td style="padding:3px 0;font-weight:700;">ARS</td></tr>
+          ${p.formaPago ? `<tr><td style="padding:3px 10px 3px 0;font-weight:700;">Medio de pago:</td><td style="padding:3px 0;">${p.formaPago}</td></tr>` : ''}
+        `;
+
+      document.getElementById('print-sheet').innerHTML = `
+        <div class="pdf-a4-sheet">
+          <div>
+            <div style="display:grid;grid-template-columns:1.38fr 0.92fr;border-bottom:1.5px solid #1E293B;">
+              <div style="padding:14px 16px;border-right:1.5px solid #1E293B;">
+                <div style="font-size:20px;font-weight:900;letter-spacing:0.2px;color:#0F172A;margin-bottom:7px;text-transform:uppercase;">${neg.nombre || 'MIOFICIO'}</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;">
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;width:150px;white-space:nowrap;">Razón social:</td><td style="padding:2px 0;">${razonEmisor}</td></tr>
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;white-space:nowrap;">CUIT:</td><td style="padding:2px 0;font-variant-numeric:tabular-nums;">${neg.cuit || '-'}</td></tr>
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;white-space:nowrap;">Domicilio comercial:</td><td style="padding:2px 0;">${neg.direccion || '-'}</td></tr>
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;white-space:nowrap;">Condición frente al IVA:</td><td style="padding:2px 0;font-weight:800;text-transform:uppercase;">${condicionIvaEmisor}</td></tr>
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;white-space:nowrap;">Teléfono:</td><td style="padding:2px 0;font-variant-numeric:tabular-nums;">${neg.telefono || '-'}</td></tr>
+                  <tr><td style="padding:2px 10px 2px 0;font-weight:700;white-space:nowrap;">Email:</td><td style="padding:2px 0;">${neg.email || '-'}</td></tr>
+                </table>
+              </div>
+              <div style="padding:14px 16px;">
+                <div style="font-size:20px;font-weight:900;color:#0F172A;margin-bottom:7px;">PRESUPUESTO</div>
+                <div style="font-size:16px;font-weight:800;color:#0F172A;margin-bottom:10px;font-variant-numeric:tabular-nums;">N.º ${p.numero}</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.55;">
+                  ${derechaColumnaHtml}
+                </table>
+              </div>
+            </div>
+
+            <div style="padding:8px 16px;border-bottom:1.5px solid #1E293B;font-size:12px;display:flex;gap:10px;">
+              <span style="font-weight:800;">Válido hasta:</span>
+              <span style="font-variant-numeric:tabular-nums;">${validoHasta}</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.38fr 0.92fr;border-bottom:1.5px solid #1E293B;padding:11px 16px;">
+              <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;">
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;width:150px;white-space:nowrap;">Nombre / Razón social:</td><td style="padding:2px 0;font-weight:800;">${p.clienteNombre}</td></tr>
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;">CUIT / DNI:</td><td style="padding:2px 0;font-variant-numeric:tabular-nums;">${p.clienteCuit || '-'}</td></tr>
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;">Domicilio:</td><td style="padding:2px 0;">${p.clienteDireccion || '-'}</td></tr>
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;">Condición frente al IVA:</td><td style="padding:2px 0;">${p.clienteCondicionIva || 'Consumidor final'}</td></tr>
+              </table>
+              <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.52;align-self:start;">
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;width:76px;">Teléfono:</td><td style="padding:2px 0;font-variant-numeric:tabular-nums;">${p.clienteTelefono || '-'}</td></tr>
+                <tr><td style="padding:2px 10px 2px 0;font-weight:700;">Email:</td><td style="padding:2px 0;">${p.clienteEmail || '-'}</td></tr>
+              </table>
+            </div>
+
+            ${construirBarraReferenciaPdf(p)}
+          </div>
+
+          <div style="position:relative;flex:1 1 auto;min-height:430px;border-bottom:1.5px solid #1E293B;overflow:hidden;display:flex;flex-direction:column;">
+            ${marcaAguaHtml}
+            <table style="position:relative;z-index:1;width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#E6ECF2;border-bottom:1.5px solid #1E293B;font-size:12px;font-weight:800;color:#0F172A;">
+                  <th style="padding:9px 12px;text-align:left;width:78px;">Código</th>
+                  <th style="padding:9px 12px;text-align:left;">Producto / Servicio</th>
+                  <th style="padding:9px 12px;text-align:center;width:66px;">Cant.</th>
+                  <th style="padding:9px 12px;text-align:right;width:134px;">Precio neto unit.</th>
+                  <th style="padding:9px 12px;text-align:center;width:72px;">Bonif.</th>
+                  <th style="padding:9px 12px;text-align:center;width:62px;">IVA</th>
+                  <th style="padding:9px 12px;text-align:right;width:128px;">Importe final</th>
+                </tr>
+              </thead>
+              <tbody>${filas}</tbody>
+            </table>
+          </div>
+
+          <div>
+            <div style="display:grid;grid-template-columns:1.15fr 1fr;border-bottom:1.5px solid #1E293B;">
+              <div style="padding:13px 16px;border-right:1.5px solid #1E293B;">
+                ${bloqueTransferencia}
+                ${(!p.esEjemploDemo && p.notas) ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #CBD5E1;font-size:11.5px;color:#334155;"><strong>Observaciones:</strong> ${p.notas}</div>` : ''}
+              </div>
+              <div style="padding:13px 16px;">
+                <div style="font-size:12px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.35px;margin-bottom:8px;">DETALLE DE TOTALES:</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.62;">
+                  <tr>
+                    <td style="padding:2px 0;color:#0F172A;">Subtotal neto:</td>
+                    <td style="padding:2px 0;text-align:right;font-variant-numeric:tabular-nums;">${fmtMoney(c.subtotal, false)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:2px 0;color:#0F172A;">Descuento${bonifTotalPct > 0 ? ` (${bonifTotalPct}%)` : ''}:</td>
+                    <td style="padding:2px 0;text-align:right;font-variant-numeric:tabular-nums;">-${fmtMoney(c.descuentos, false)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:2px 0;color:#0F172A;">Neto gravado:</td>
+                    <td style="padding:2px 0;text-align:right;font-variant-numeric:tabular-nums;">${fmtMoney(c.neto, false)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:2px 0;color:#0F172A;">IVA (${ivaPct}%):</td>
+                    <td style="padding:2px 0;text-align:right;font-variant-numeric:tabular-nums;">${fmtMoney(c.ivaMonto, false)}</td>
+                  </tr>
+                  ${c.sena > 0 ? `
+                  <tr>
+                    <td style="padding:2px 0;color:#047857;">Seña / A cuenta:</td>
+                    <td style="padding:2px 0;text-align:right;color:#047857;font-variant-numeric:tabular-nums;">-${fmtMoney(c.sena, false)}</td>
+                  </tr>` : ''}
+                </table>
+                <div style="margin-top:9px;background:#E6ECF2;padding:8px 12px;display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:13.5px;font-weight:900;color:#0F172A;">TOTAL FINAL:</span>
+                  <span style="font-size:17px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums;">
+                    <span style="font-size:12px;font-weight:800;margin-right:10px;">ARS</span>${fmtMoney(c.total, false)}
+                  </span>
+                </div>
+                ${c.sena > 0 ? `
+                <div style="margin-top:5px;font-size:11.5px;font-weight:700;color:#2563EB;text-align:right;font-variant-numeric:tabular-nums;">
+                  Saldo a cobrar: ${fmtMoney(c.restante)}
+                </div>` : ''}
+              </div>
+            </div>
+
+            ${bloqueConformidad}
+
+            <div style="padding:9px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#334155;">
+              <div>Documento no válido como factura fiscal.</div>
+              ${pieMarcaHtml}
+              <div style="text-align:right;line-height:1.35;">
+                <div>Página 1 de 1</div>
+                ${p.esEjemploDemo ? '<div style="font-size:11px;color:#475569;">Datos de ejemplo.</div>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function imprimirPorId(id) {
+      const p = db.presupuestos.find(x => x.id === id);
+      if (p) imprimirPDF(p);
+    }
+
+    function enviarWhatsApp(objDado = null) {
+      const p = objDado || leerFormularioPresupuesto();
+      const c = calcTotales(p);
+      const tel = (p.clienteTelefono || '').replace(/\D/g, '');
+      const detalle = p.items.map(it => `• ${it.descripcion} (${it.cantidad} ${it.unidad}): ${fmtMoney(calcImporteFila(it, p.iva))}`).join('\n');
+      const refTexto = formatearReferenciaResumen(p);
+      const txt = `Hola *${p.clienteNombre}*, te comparto el presupuesto *${p.numero}* de *${db.negocio.nombre}*:\n\n` +
+        (refTexto ? `*Trabajo:* ${refTexto}\n\n` : '') +
+        `${detalle}\n\n*TOTAL FINAL: ${fmtMoney(c.total)}*\n` +
+        (p.formaPago ? `Medio de pago: ${p.formaPago}\n` : '') +
+        `Válido hasta: ${sumarDiasFecha(p.fecha, p.validez)}.`;
+      window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    function setFiltroEstado(est) {
+      filtroEstado = est;
+      document.querySelectorAll('.filtro-btn').forEach(b => {
+        b.className = b.dataset.estado === est
+          ? 'filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#4880FF] text-white'
+          : 'filtro-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ECEEF2] text-[#6B6F76]';
+      });
+      renderHistorial();
+    }
+
+    function cambiarEstado(id, est) {
+      const p = db.presupuestos.find(x => x.id === id);
+      if (p) { p.estado = est; salvarDB(); renderHistorial(); toast(`Estado: ${est}`); }
+    }
+
+    function duplicar(id, yaValidado = false) {
+      if (!yaValidado && !exigirPremium('Duplicar presupuesto')) return;
+      const orig = db.presupuestos.find(x => x.id === id);
+      if (!orig) return;
+      const copia = JSON.parse(JSON.stringify(orig));
+      copia.id = 'p' + Date.now();
+      copia.numero = `PRES-2026-${String(db.presupuestos.length + 18).padStart(4, '0')}`;
+      copia.fecha = new Date().toISOString().split('T')[0];
+      copia.estado = 'Borrador';
+      copia.esEjemploDemo = false;
+      db.presupuestos.unshift(copia);
+      salvarDB();
+      renderHistorial();
+      toast(`Duplicado como ${copia.numero}`);
+    }
+
+    function borrarPresupuesto(id) {
+      db.presupuestos = db.presupuestos.filter(x => x.id !== id);
+      salvarDB();
+      renderHistorial();
+      toast('Eliminado');
+    }
+
+    function renderHistorial(q = '') {
+      let lista = db.presupuestos;
+      if (filtroEstado !== 'Todos') lista = lista.filter(p => p.estado === filtroEstado);
+      if (q) lista = lista.filter(p => p.numero.toLowerCase().includes(q) || p.clienteNombre.toLowerCase().includes(q) || formatearReferenciaResumen(p).toLowerCase().includes(q));
+
+      const tb = document.getElementById('historial-tbody');
+      if (!lista.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#9CA3AF]">No hay presupuestos.</td></tr>';
+        return;
+      }
+      tb.innerHTML = lista.map(p => {
+        const { total } = calcTotales(p);
+        const refTexto = formatearReferenciaResumen(p);
+        return `
+          <tr class="hover:bg-[#F5F6FA]/80">
+            <td class="py-2.5 px-4 font-extrabold text-[#202224] tabular-nums">${p.numero}</td>
+            <td class="py-2.5 px-3 text-[#6B6F76] tabular-nums">${p.fecha}</td>
+            <td class="py-2.5 px-3 font-bold text-[#202224]">${p.clienteNombre}</td>
+            <td class="py-2.5 px-3 text-[#6B6F76] max-w-xs truncate">${refTexto || '-'}</td>
+            <td class="py-2.5 px-3 font-extrabold text-[#202224] tabular-nums">${fmtMoney(total)}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="cambiarEstado('${p.id}', this.value)" class="text-xs font-bold border border-[#ECEEF2] rounded-xl px-2 py-0.5 bg-white">
+                <option value="Borrador" ${p.estado==='Borrador'?'selected':''}>Borrador</option>
+                <option value="Enviado" ${p.estado==='Enviado'?'selected':''}>Enviado</option>
+                <option value="Aprobado" ${p.estado==='Aprobado'?'selected':''}>Aprobado</option>
+                <option value="Rechazado" ${p.estado==='Rechazado'?'selected':''}>Rechazado</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-4 text-right space-x-2 whitespace-nowrap">
+              <button onclick="editarPresupuesto('${p.id}')" class="text-xs font-bold text-[#4880FF] hover:underline">Editar</button>
+              <button onclick="duplicar('${p.id}')" class="text-xs font-bold text-[#6B6F76] hover:underline">Duplicar</button>
+              <button onclick="imprimirPorId('${p.id}')" class="text-xs font-bold text-[#202224] hover:underline">PDF</button>
+              <button onclick="borrarPresupuesto('${p.id}')" class="text-xs font-bold text-[#E11D48] hover:underline">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function guardarCliente() {
+      const nombre = document.getElementById('cli-nombre').value.trim();
+      if (!nombre) return toast('Ingresa el nombre');
+      db.clientes.unshift({
+        id: 'c' + Date.now(),
+        nombre,
+        telefono: document.getElementById('cli-tel').value.trim(),
+        cuit: document.getElementById('cli-cuit').value.trim(),
+        email: document.getElementById('cli-email').value.trim(),
+        direccion: document.getElementById('cli-dir').value.trim(),
+        condicionIva: 'Consumidor final'
+      });
+      ['cli-nombre', 'cli-tel', 'cli-cuit', 'cli-email', 'cli-dir'].forEach(id => document.getElementById(id).value = '');
+      salvarDB();
+      renderClientes();
+      toast('Cliente guardado');
+    }
+
+    function solicitarEliminarCliente(id) {
+      const cli = db.clientes.find(c => c.id === id);
+      if (!cli) return;
+      clientePendienteEliminarId = id;
+      document.getElementById('confirmar-cliente-nombre').textContent = cli.nombre;
+      const input = document.getElementById('confirmar-cliente-input');
+      input.value = '';
+      document.getElementById('confirmar-cliente-error').classList.add('hidden');
+      document.getElementById('modal-confirmar-cliente').classList.remove('hidden');
+      input.focus();
+    }
+
+    function cerrarModalEliminarCliente() {
+      clientePendienteEliminarId = null;
+      document.getElementById('modal-confirmar-cliente').classList.add('hidden');
+      document.getElementById('confirmar-cliente-input').value = '';
+      document.getElementById('confirmar-cliente-error').classList.add('hidden');
+    }
+
+    function confirmarEliminacionCliente() {
+      if (!clientePendienteEliminarId) return;
+      const valor = document.getElementById('confirmar-cliente-input').value.trim();
+      if (valor !== 'ELIMINAR') {
+        document.getElementById('confirmar-cliente-error').classList.remove('hidden');
+        return;
+      }
+      const id = clientePendienteEliminarId;
+      cerrarModalEliminarCliente();
+      borrarCliente(id);
+      toast('Cliente eliminado');
+    }
+
+    function borrarCliente(id) {
+      db.clientes = db.clientes.filter(c => c.id !== id);
+      salvarDB();
+      renderClientes();
+    }
+
+    function nuevoPresuCliente(id) {
+      const c = db.clientes.find(x => x.id === id);
+      iniciarNuevoPresupuesto();
+      if (c) {
+        document.getElementById('pres-cliente-select').value = c.id;
+        elegirCliente(c.id);
+      }
+    }
+
+    function renderClientes() {
+      const grid = document.getElementById('clientes-grid');
+      if (!db.clientes.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-[#9CA3AF] py-6 text-xs">No hay clientes.</div>';
+        return;
+      }
+      grid.innerHTML = db.clientes.map(c => `
+        <div class="dash-card p-4 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="flex items-start justify-between">
+              <h3 class="text-sm font-extrabold text-[#202224]">${c.nombre}</h3>
+              <button onclick="solicitarEliminarCliente('${c.id}')" aria-label="Eliminar cliente" class="text-[#9CA3AF] hover:text-[#E11D48] p-1">${ICON_TRASH_SVG}</button>
+            </div>
+            <div class="text-[11px] text-[#6B6F76] mt-1.5 space-y-0.5">
+              <div>WA / Tel: <span class="text-[#202224] font-semibold">${c.telefono || '-'}</span></div>
+              <div>CUIT / DNI: <span class="text-[#202224] font-semibold">${c.cuit || '-'}</span></div>
+              <div>Email: <span class="text-[#202224] font-semibold">${c.email || '-'}</span></div>
+              <div>Lugar: <span class="text-[#202224] font-semibold">${c.direccion || '-'}</span></div>
+            </div>
+          </div>
+          <div class="pt-2.5 border-t border-[#ECEEF2] flex gap-1.5">
+            <button onclick="nuevoPresuCliente('${c.id}')" class="flex-1 py-1.5 bg-[#E6EFFF] text-[#4880FF] hover:bg-[#D8E6FF] text-xs font-bold rounded-xl">+ Presupuesto</button>
+            ${c.telefono ? `<a href="https://wa.me/${c.telefono.replace(/\D/g,'')}" target="_blank" class="px-3 py-1.5 bg-[#E1F7F2] text-[#00B69B] hover:bg-[#CFF2EA] text-xs font-bold rounded-xl">WA</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function guardarItemCatalogo() {
+      const nombre = document.getElementById('cat-nombre').value.trim();
+      const precio = Number(document.getElementById('cat-precio').value) || 0;
+      if (!nombre || precio <= 0) return toast('Completa nombre y precio');
+      const codigo = document.getElementById('cat-codigo').value.trim() || String(db.catalogo.length + 1).padStart(3, '0');
+      db.catalogo.unshift({
+        id: 's' + Date.now(),
+        codigo,
+        nombre,
+        unidad: document.getElementById('cat-unidad').value,
+        precio
+      });
+      document.getElementById('cat-codigo').value = '';
+      document.getElementById('cat-nombre').value = '';
+      document.getElementById('cat-precio').value = '';
+      salvarDB();
+      renderCatalogo();
+      toast('Precio guardado');
+    }
+
+    function borrarCatalogo(id) {
+      db.catalogo = db.catalogo.filter(s => s.id !== id);
+      salvarDB();
+      renderCatalogo();
+    }
+
+    function renderCatalogo() {
+      document.getElementById('catalogo-tbody').innerHTML = db.catalogo.map((s, idx) => `
+        <tr class="hover:bg-[#F5F6FA]">
+          <td class="py-2.5 px-4 font-mono text-[#6B6F76]">${s.codigo || String(idx + 1).padStart(3, '0')}</td>
+          <td class="py-2.5 px-3 font-bold text-[#202224]">${s.nombre}</td>
+          <td class="py-2.5 px-3 text-[#6B6F76]">${s.unidad}</td>
+          <td class="py-2.5 px-3 font-extrabold text-[#202224] tabular-nums">${fmtMoney(s.precio)}</td>
+          <td class="py-2.5 px-4 text-right"><button onclick="borrarCatalogo('${s.id}')" class="text-xs font-bold text-[#E11D48] hover:underline">Borrar</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function cargarNegocioUI() {
+      const n = db.negocio;
+      document.getElementById('neg-nombre').value = n.nombre || '';
+      document.getElementById('neg-tipo-razon').value = n.tipoRazon || 'Persona Humana (Responsable Inscripto)';
+      document.getElementById('neg-razon-social').value = n.razonSocial || '';
+      document.getElementById('neg-condicion-iva').value = n.condicionIva || 'RESPONSABLE INSCRIPTO';
+      document.getElementById('neg-cuit').value = n.cuit || '';
+      document.getElementById('neg-tel').value = n.telefono || '';
+      document.getElementById('neg-email').value = n.email || '';
+      document.getElementById('neg-dir').value = n.direccion || '';
+      document.getElementById('neg-titular').value = n.titular || '';
+      document.getElementById('neg-banco').value = n.banco || '';
+      document.getElementById('neg-alias').value = n.alias || '';
+      document.getElementById('neg-cbu').value = n.cbu || '';
+      refrescarMarca();
+      renderTareasNegocio();
+    }
+
+    function cargarLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        db.negocio.logo = ev.target.result;
+        salvarDB();
+        refrescarMarca();
+        toast('Logo actualizado');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function refrescarMarca() {
+      const n = db.negocio;
+      document.getElementById('sidebar-brand').textContent = n.nombre || 'MiOficio';
+      const html = n.logo ? `<img src="${n.logo}" class="w-full h-full object-cover" />` : LOGO_MIOFICIO_SVG;
+      document.getElementById('sidebar-logo').innerHTML = html;
+      const prev = document.getElementById('neg-logo-preview');
+      if (prev) prev.innerHTML = html;
+    }
+
+    function guardarNegocio() {
+      db.negocio.nombre = document.getElementById('neg-nombre').value.trim() || 'MiOficio';
+      db.negocio.tipoRazon = document.getElementById('neg-tipo-razon').value;
+      db.negocio.razonSocial = document.getElementById('neg-razon-social').value.trim();
+      db.negocio.condicionIva = document.getElementById('neg-condicion-iva').value;
+      db.negocio.cuit = document.getElementById('neg-cuit').value.trim();
+      db.negocio.telefono = document.getElementById('neg-tel').value.trim();
+      db.negocio.email = document.getElementById('neg-email').value.trim();
+      db.negocio.direccion = document.getElementById('neg-dir').value.trim();
+      db.negocio.titular = document.getElementById('neg-titular').value.trim();
+      db.negocio.banco = document.getElementById('neg-banco').value.trim();
+      db.negocio.alias = document.getElementById('neg-alias').value.trim();
+      db.negocio.cbu = document.getElementById('neg-cbu').value.trim();
+      salvarDB();
+      refrescarMarca();
+      sincronizarBloqueTransferenciaEditor();
+      toast('Datos guardados');
+    }
+
+    function agregarTareaNegocio() {
+      const inp = document.getElementById('neg-tarea-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      db.tareas.unshift({ id: 't' + Date.now(), texto: txt, hecha: false });
+      inp.value = '';
+      salvarDB();
+      renderTareasNegocio();
+      renderTareasDash();
+    }
+
+    function toggleTarea(id) {
+      const t = db.tareas.find(x => x.id === id);
+      if (t) t.hecha = !t.hecha;
+      salvarDB();
+      renderTareasDash();
+      renderTareasNegocio();
+    }
+
+    function borrarTarea(id) {
+      db.tareas = db.tareas.filter(x => x.id !== id);
+      salvarDB();
+      renderTareasDash();
+      renderTareasNegocio();
+    }
+
+    function renderTareasNegocio() {
+      const box = document.getElementById('neg-tareas-lista');
+      if (!box) return;
+      if (!db.tareas.length) {
+        box.innerHTML = '<div class="col-span-full text-xs text-[#9CA3AF] py-3 text-center">No hay pendientes cargados.</div>';
+        return;
+      }
+      box.innerHTML = db.tareas.map(t => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#ECEEF2] bg-[#F5F6FA]/60">
+          <label class="flex items-center gap-2 cursor-pointer min-w-0">
+            <input type="checkbox" ${t.hecha ? 'checked' : ''} onchange="toggleTarea('${t.id}')" class="rounded text-[#4880FF] shrink-0" />
+            <span class="text-xs font-semibold truncate ${t.hecha ? 'line-through text-[#9CA3AF]' : 'text-[#202224]'}">${t.texto}</span>
+          </label>
+          <button onclick="borrarTarea('${t.id}')" aria-label="Eliminar tarea" class="text-[#9CA3AF] hover:text-[#E11D48] ml-2 shrink-0 p-1">${ICON_TRASH_SVG}</button>
+        </div>
+      `).join('');
+    }
+
+    function exportarCSV() {
+      if (!exigirPremium('Exportar CSV')) return;
+      const head = ['Numero', 'Fecha', 'Cliente', 'Trabajo', 'Moneda', 'Total', 'Estado'];
+      const rows = db.presupuestos.map(p => {
+        const { total } = calcTotales(p);
+        return [p.numero, p.fecha, `"${p.clienteNombre}"`, `"${formatearReferenciaResumen(p)}"`, 'ARS', total.toFixed(0), p.estado].join(',');
+      });
+      const blob = new Blob([[head.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MiOficio_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    function exportarRespaldoJSON() {
+      if (!exigirPremium('Respaldo JSON')) return;
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Respaldo_MiOficio_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
+    document.addEventListener('click', (e) => {
+      const panel = document.getElementById('panel-notificaciones');
+      const btn = document.getElementById('btn-campana-notif');
+      if (panel && !panel.classList.contains('hidden')) {
+        if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          panel.classList.add('hidden');
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('badge-count-presupuestos').textContent = db.presupuestos.length;
+      renderCasillasRubro('');
+      aplicarMediosSeleccionados(['Transferencia (CBU / Alias)'], '');
+      refrescarMarca();
+      refrescarPerfilUI();
+      actualizarNotificacionesUI();
+      actualizarRelojYSaludo();
+      setInterval(actualizarRelojYSaludo, 1000);
+      renderDashboard();
+    });
+  </script>
+
+  <!-- CONEXIÓN CON FIREBASE CLOUD FIRESTORE Y ANALYTICS -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2LlBeD8uKOedAH96nlhypBLBZnSsVyjE",
+      authDomain: "mioficioof.firebaseapp.com",
+      projectId: "mioficioof",
+      storageBucket: "mioficioof.firebasestorage.app",
+      messagingSenderId: "915469235419",
+      appId: "1:915469235419:web:5394e420fbf98546f908fe",
+      measurementId: "G-VL6HBHKV4S"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (e) {
+      console.warn("Analytics no disponible en este entorno:", e);
+    }
+    const fdb = getFirestore(app);
+    const DOC_PRINCIPAL_ID = "mioficio_principal";
+
+    (async () => {
+      try {
+        const ref = doc(fdb, "usuarios", DOC_PRINCIPAL_ID);
+        const snap = await getDoc(ref);
+        window.MiOficioFirebaseHook?.vincularUsuarioFirebase({
+          uid: DOC_PRINCIPAL_ID,
+          proveedor: "Directo"
+        });
+        if (snap.exists() && snap.data()?.db) {
+          const cloudDb = snap.data().db;
+          const localRaw = localStorage.getItem(STORAGE_KEY);
+          if (!localRaw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudDb));
+            location.reload();
+          }
+        }
+      } catch (e) {
+        console.warn("Error conectando con Firestore:", e);
+      }
+    })();
+
+    window.MiOficioCloudSave = async (datosDb) => {
+      if (!fdb) return;
+      try {
+        await setDoc(doc(fdb, "usuarios", DOC_PRINCIPAL_ID), {
+          db: datosDb,
+          actualizadoEn: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Error guardando en Firestore:", e);
+      }
+    };
+  </script>
+</body>
+</html>

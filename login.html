@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MiOficio — Iniciar sesión | www.mioficio.com.ar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+    :root {
+      --navy: #091E42;
+      --blue: #0052FF;
+      --surface: #F7FAFF;
+      --border: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0, 82, 255, 0.08) 0%, transparent 70%),
+        var(--surface);
+      color: var(--navy);
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(9, 30, 66, 0.04), 0 24px 48px -20px rgba(9, 30, 66, 0.14);
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 0.85rem;
+      border-radius: 11px;
+      border: 1px solid #CBD5E1;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--navy);
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    @media (min-width: 768px) {
+      .field-input {
+        min-height: 41px;
+        font-size: 14px;
+      }
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    }
+
+    .btn-main {
+      min-height: 44px;
+      background: linear-gradient(180deg, #1D68FF 0%, #0052FF 100%);
+      box-shadow: 0 10px 22px -6px rgba(0, 82, 255, 0.44);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    @media (min-width: 768px) {
+      .btn-main {
+        min-height: 41px;
+      }
+    }
+
+    .btn-main:hover {
+      background: linear-gradient(180deg, #2E74FF 0%, #0042D0 100%);
+    }
+
+    .btn-main:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col justify-between selection:bg-[#0052FF]/15 selection:text-[#0052FF]">
+
+  <!-- BARRA SUPERIOR MINIMALISTA -->
+  <header class="w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between max-w-5xl mx-auto">
+    <a href="landing.html" class="inline-flex items-center gap-2 text-xs font-bold text-[#475569] hover:text-[#091E42] transition">
+      <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 0 1-.02 1.06L8.832 10l3.938 3.71a.75.75 0 1 1-1.04 1.08l-4.5-4.25a.75.75 0 0 1 0-1.08l4.5-4.25a.75.75 0 0 1 1.06.02Z" clip-rule="evenodd"/>
+      </svg>
+      <span>Volver</span>
+    </a>
+
+    <span id="badge-fb" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-[#E2E8F0] text-[#475569]">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#0052FF]"></span>
+      <span>Firebase Auth</span>
+    </span>
+  </header>
+
+  <!-- ÚNICA TARJETA CENTRAL PROFESIONAL -->
+  <main class="w-full px-4 py-4 my-auto flex items-center justify-center">
+    <div class="login-card w-full max-w-[410px] p-6 sm:p-7 space-y-5">
+
+      <!-- MARCA Y TÍTULO -->
+      <div class="text-center space-y-2">
+        <a href="landing.html" class="inline-flex items-center justify-center gap-2.5">
+          <svg viewBox="0 0 100 110" class="w-9 h-9" fill="none">
+            <defs>
+              <linearGradient id="hexLogin" x1="12" y1="8" x2="88" y2="102" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#091E42"/>
+                <stop offset="55%" stop-color="#0052FF"/>
+                <stop offset="100%" stop-color="#1D68FF"/>
+              </linearGradient>
+            </defs>
+            <polygon points="50,4 94,29 94,81 50,106 6,81 6,29" fill="url(#hexLogin)"/>
+            <path d="M22 76V33L50 56L78 33V76H65V52L50 65L35 52V76H22Z" fill="#FFFFFF"/>
+          </svg>
+          <span class="text-xl font-extrabold tracking-tight text-[#091E42]">MI<span class="text-[#0052FF]">OFICIO</span></span>
+        </a>
+
+        <div>
+          <h1 id="titulo-auth" class="text-xl sm:text-2xl font-extrabold text-[#091E42] tracking-tight">Iniciar sesión</h1>
+          <p id="subtitulo-auth" class="text-xs sm:text-sm text-[#64748B] mt-0.5">Ingresá a tu cuenta comercial en PC o celular</p>
+        </div>
+      </div>
+
+      <!-- AVISO DE SESIÓN ACTIVA -->
+      <div id="barra-sesion" class="hidden rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="text-xs text-[#334155] truncate">
+          Conectado: <strong id="texto-usuario" class="text-[#091E42]"></strong>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="dashboard.html" class="px-2.5 py-1 rounded-lg bg-[#0052FF] text-white text-[11px] font-extrabold">Entrar</a>
+          <button type="button" onclick="cerrarSesion()" class="px-2 py-1 rounded-lg border border-[#CBD5E1] text-[11px] font-bold text-[#091E42]">Salir</button>
+        </div>
+      </div>
+
+      <!-- CONTINUAR CON GOOGLE -->
+      <button type="button" onclick="ingresarConGoogle()"
+        class="w-full min-h-[44px] sm:min-h-[41px] px-4 py-2 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-xs sm:text-sm font-extrabold text-[#091E42] flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"/>
+        </svg>
+        <span id="txt-google">Continuar con Google</span>
+      </button>
+
+      <!-- SEPARADOR -->
+      <div class="relative flex items-center justify-center">
+        <div class="w-full border-t border-[#E2E8F0]"></div>
+        <span class="px-2.5 bg-white text-[11px] font-semibold text-[#64748B] shrink-0">o</span>
+        <div class="w-full border-t border-[#E2E8F0]"></div>
+      </div>
+
+      <!-- SELECTOR COMPACTO: CORREO / TELÉFONO -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F1F5F9]">
+        <button type="button" id="btn-via-correo" onclick="cambiarVia('correo')"
+          class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-[#091E42] shadow-sm transition">
+          Correo
+        </button>
+        <button type="button" id="btn-via-telefono" onclick="cambiarVia('telefono')"
+          class="py-1.5 px-3 rounded-lg text-xs font-bold text-[#475569] hover:text-[#091E42] transition">
+          Teléfono
+        </button>
+      </div>
+
+      <!-- FORMULARIO CORREO (INGRESAR / CREAR CUENTA) -->
+      <form id="form-correo" onsubmit="enviarCorreo(event)" class="space-y-3.5">
+        <div id="grupo-nombre" class="hidden">
+          <label for="inp-nombre" class="block text-xs font-bold text-[#334155] mb-1">Nombre o negocio</label>
+          <input id="inp-nombre" type="text" autocomplete="name" placeholder="Ej.: Taller del Norte" class="field-input" />
+        </div>
+
+        <div>
+          <label for="inp-email" class="block text-xs font-bold text-[#334155] mb-1">Correo electrónico</label>
+          <input id="inp-email" type="email" autocomplete="email" required placeholder="tunegocio@correo.com" class="field-input" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="inp-pass" class="block text-xs font-bold text-[#334155]">Contraseña</label>
+            <button type="button" id="link-olvide" onclick="recuperarContrasena()" class="text-[11px] font-bold text-[#0052FF] hover:underline">
+              ¿Olvidaste tu clave?
+            </button>
+          </div>
+          <input id="inp-pass" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••" class="field-input" />
+        </div>
+
+        <button type="submit" id="btn-submit-correo" class="btn-main w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <!-- FORMULARIO TELÉFONO (SMS) -->
+      <form id="form-telefono" onsubmit="enviarSms(event)" class="hidden space-y-3.5">
+        <div>
+          <label for="inp-tel" class="block text-xs font-bold text-[#334155] mb-1">Número de teléfono</label>
+          <input id="inp-tel" type="tel" autocomplete="tel" required placeholder="+5493425000000" class="field-input font-mono-num font-semibold" />
+        </div>
+
+        <div id="recaptcha-box" class="overflow-x-auto"></div>
+
+        <button type="submit" class="btn-main w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white">
+          Enviar código SMS
+        </button>
+
+        <div id="grupo-sms" class="hidden pt-2 border-t border-[#F1F5F9] flex gap-2">
+          <input id="inp-codigo" type="text" inputmode="numeric" maxlength="6" placeholder="Código 6 dígitos" class="field-input font-mono-num font-bold tracking-widest" />
+          <button type="button" onclick="verificarSms()" class="btn-main px-4 rounded-xl text-xs font-extrabold text-white shrink-0">
+            Verificar
+          </button>
+        </div>
+      </form>
+
+      <!-- MENSAJE DE ESTADO -->
+      <div id="estado-msg" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold border"></div>
+
+      <!-- PIE DE TARJETA: CAMBIAR ENTRE INGRESAR Y CREAR CUENTA -->
+      <div class="pt-2 border-t border-[#F1F5F9] text-center text-xs text-[#475569]">
+        <span id="pregunta-cuenta">¿No tenés cuenta?</span>
+        <button type="button" id="btn-alternar-modo" onclick="alternarModo()" class="font-extrabold text-[#0052FF] hover:underline ml-1">
+          Crear cuenta
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER MÍNIMO -->
+  <footer class="w-full px-4 py-3 text-center text-[11px] text-[#64748B]">
+    <span>© 2026 MiOficio • </span>
+    <a href="landing.html#contacto-oficial" class="font-bold text-[#091E42] hover:text-[#0052FF] transition">
+      Marco Legal y Normativo • Argentina e Internacional
+    </a>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO_ID",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const firebaseListo = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.startsWith("TU_") &&
+      FIREBASE_CONFIG.projectId &&
+      !FIREBASE_CONFIG.projectId.startsWith("TU_")
+    );
+
+    let auth = null;
+    let googleProvider = null;
+    let smsConfirm = null;
+    let recaptcha = null;
+    let esRegistro = false;
+
+    function avisar(texto, tipo = 'info') {
+      const el = document.getElementById('estado-msg');
+      el.textContent = texto;
+      el.classList.remove('hidden', 'bg-[#EFF4FF]', 'text-[#0052FF]', 'border-[#BFDBFE]', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      if (tipo === 'ok') {
+        el.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else if (tipo === 'error') {
+        el.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      } else {
+        el.classList.add('bg-[#EFF4FF]', 'text-[#0052FF]', 'border-[#BFDBFE]');
+      }
+    }
+
+    function pintarSesion(user) {
+      const barra = document.getElementById('barra-sesion');
+      const txt = document.getElementById('texto-usuario');
+      if (user && (user.displayName || user.email || user.phoneNumber)) {
+        txt.textContent = user.displayName || user.email || user.phoneNumber;
+        barra.classList.remove('hidden');
+      } else {
+        barra.classList.add('hidden');
+      }
+    }
+
+    function guardarLocal(user) {
+      try { localStorage.setItem('mioficio_sesion', JSON.stringify(user)); } catch (e) {}
+      pintarSesion(user);
+    }
+
+    window.alternarModo = function (forzarRegistro) {
+      esRegistro = typeof forzarRegistro === 'boolean' ? forzarRegistro : !esRegistro;
+      document.getElementById('titulo-auth').textContent = esRegistro ? 'Crear cuenta' : 'Iniciar sesión';
+      document.getElementById('subtitulo-auth').textContent = esRegistro
+        ? 'Registrate gratis y empezá a presupuestar en A4'
+        : 'Ingresá a tu cuenta comercial en PC o celular';
+      document.getElementById('txt-google').textContent = esRegistro ? 'Registrarse con Google' : 'Continuar con Google';
+      document.getElementById('grupo-nombre').classList.toggle('hidden', !esRegistro);
+      document.getElementById('link-olvide').classList.toggle('hidden', esRegistro);
+      document.getElementById('btn-submit-correo').textContent = esRegistro ? 'Crear cuenta' : 'Iniciar sesión';
+      document.getElementById('pregunta-cuenta').textContent = esRegistro ? '¿Ya tenés cuenta?' : '¿No tenés cuenta?';
+      document.getElementById('btn-alternar-modo').textContent = esRegistro ? 'Iniciar sesión' : 'Crear cuenta';
+    };
+
+    window.cambiarVia = function (via) {
+      const btnCorreo = document.getElementById('btn-via-correo');
+      const btnTel = document.getElementById('btn-via-telefono');
+      const formCorreo = document.getElementById('form-correo');
+      const formTel = document.getElementById('form-telefono');
+
+      if (via === 'telefono') {
+        btnTel.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-[#091E42] shadow-sm transition';
+        btnCorreo.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-[#475569] hover:text-[#091E42] transition';
+        formCorreo.classList.add('hidden');
+        formTel.classList.remove('hidden');
+      } else {
+        btnCorreo.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-[#091E42] shadow-sm transition';
+        btnTel.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-[#475569] hover:text-[#091E42] transition';
+        formTel.classList.add('hidden');
+        formCorreo.classList.remove('hidden');
+      }
+    };
+
+    window.ingresarConGoogle = async function () {
+      if (!firebaseListo) {
+        guardarLocal({ displayName: 'Cuenta Google (Local)', email: 'google@mioficio.com.ar' });
+        avisar('Google validado en modo local. Pegá FIREBASE_CONFIG para conectar tu proyecto.', 'ok');
+        return;
+      }
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        guardarLocal({ uid: res.user.uid, displayName: res.user.displayName, email: res.user.email });
+        avisar('Sesión iniciada con Google.', 'ok');
+      } catch (e) {
+        avisar(e?.message || 'No se pudo continuar con Google.', 'error');
+      }
+    };
+
+    window.enviarCorreo = async function (ev) {
+      ev.preventDefault();
+      const nombre = document.getElementById('inp-nombre').value.trim();
+      const email = document.getElementById('inp-email').value.trim();
+      const pass = document.getElementById('inp-pass').value;
+
+      if (!firebaseListo) {
+        guardarLocal({ displayName: nombre || email, email });
+        avisar(esRegistro ? 'Cuenta creada en modo local.' : 'Ingreso validado en modo local.', 'ok');
+        return;
+      }
+
+      try {
+        if (esRegistro) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (nombre) await updateProfile(cred.user, { displayName: nombre });
+          guardarLocal({ uid: cred.user.uid, displayName: nombre || email, email: cred.user.email });
+          avisar('Cuenta creada correctamente.', 'ok');
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          guardarLocal({ uid: cred.user.uid, displayName: cred.user.displayName || email, email: cred.user.email });
+          avisar('Sesión iniciada correctamente.', 'ok');
+        }
+      } catch (e) {
+        avisar(e?.message || 'Error de autenticación.', 'error');
+      }
+    };
+
+    window.recuperarContrasena = async function () {
+      const email = document.getElementById('inp-email').value.trim();
+      if (!email) {
+        avisar('Ingresá tu correo arriba para enviarte el enlace de recuperación.', 'error');
+        return;
+      }
+      if (!firebaseListo) {
+        avisar('Recuperación lista al conectar Firebase para ' + email + '.', 'info');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        avisar('Enlace de recuperación enviado a ' + email + '.', 'ok');
+      } catch (e) {
+        avisar(e?.message || 'No se pudo enviar el enlace.', 'error');
+      }
+    };
+
+    window.enviarSms = async function (ev) {
+      ev.preventDefault();
+      const tel = document.getElementById('inp-tel').value.trim();
+      if (!tel.startsWith('+')) {
+        avisar('Incluí el + y el código de país (ej.: +549...).', 'error');
+        return;
+      }
+      if (!firebaseListo) {
+        document.getElementById('grupo-sms').classList.remove('hidden');
+        avisar('Código SMS de prueba listo para ' + tel + '.', 'info');
+        return;
+      }
+      try {
+        if (!recaptcha) {
+          recaptcha = new RecaptchaVerifier(auth, 'recaptcha-box', { size: 'normal' });
+          await recaptcha.render();
+        }
+        smsConfirm = await signInWithPhoneNumber(auth, tel, recaptcha);
+        document.getElementById('grupo-sms').classList.remove('hidden');
+        avisar('Código SMS enviado a ' + tel + '.', 'ok');
+      } catch (e) {
+        avisar(e?.message || 'No se pudo enviar el SMS.', 'error');
+      }
+    };
+
+    window.verificarSms = async function () {
+      const code = document.getElementById('inp-codigo').value.trim();
+      const tel = document.getElementById('inp-tel').value.trim();
+      if (!code) {
+        avisar('Ingresá el código recibido.', 'error');
+        return;
+      }
+      if (!firebaseListo) {
+        guardarLocal({ displayName: tel, phoneNumber: tel });
+        avisar('Teléfono verificado en modo local.', 'ok');
+        return;
+      }
+      try {
+        const res = await smsConfirm.confirm(code);
+        guardarLocal({ uid: res.user.uid, displayName: res.user.phoneNumber || tel, phoneNumber: res.user.phoneNumber });
+        avisar('Teléfono verificado correctamente.', 'ok');
+      } catch (e) {
+        avisar(e?.message || 'Código inválido.', 'error');
+      }
+    };
+
+    window.cerrarSesion = async function () {
+      try {
+        if (firebaseListo && auth) await signOut(auth);
+        localStorage.removeItem('mioficio_sesion');
+        pintarSesion(null);
+        avisar('Sesión cerrada.', 'info');
+      } catch (e) {
+        avisar(e?.message || 'Error al cerrar sesión.', 'error');
+      }
+    };
+
+    const badge = document.getElementById('badge-fb');
+    if (firebaseListo) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      googleProvider = new GoogleAuthProvider();
+      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Firebase OK</span>';
+      onAuthStateChanged(auth, (u) => {
+        if (u) pintarSesion({ uid: u.uid, displayName: u.displayName, email: u.email, phoneNumber: u.phoneNumber });
+      });
+    } else {
+      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Modo local</span>';
+      try {
+        const previa = JSON.parse(localStorage.getItem('mioficio_sesion') || 'null');
+        if (previa) pintarSesion(previa);
+      } catch (e) {}
+    }
+
+    try {
+      if (sessionStorage.getItem('mioficio_landing_intent') === 'registro') {
+        window.alternarModo(true);
+        sessionStorage.removeItem('mioficio_landing_intent');
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
